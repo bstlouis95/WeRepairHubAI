@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeRepairHubAI — Parts, Prices & Profit</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--border:#2a2a3e;
+  --accent:#00e5ff;--accent2:#ff6b35;--text:#e8e8f0;--muted:#6b6b88;
+  --phone-color:#00e5ff;--laptop-color:#a78bfa;--desktop-color:#ff6b35;
+  --console-color:#f472b6;--vintage-color:#fbbf24;--ai-color:#34d399;
+  --local-color:#60a5fa;--finder-color:#e879f9;
+  --profit-good:#7fff6b;--profit-mid:#ffd60a;--profit-low:#ff4d4d;
+  --ebay:#e53238;--amazon:#ff9900;--ifixit:#00b0f0;--ali:#ff6a00;--newegg:#a6c800;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* ── AFFILIATE CONFIG BANNER ── */
+.aff-banner{background:linear-gradient(90deg,rgba(232,121,249,0.12),rgba(0,229,255,0.06));border-bottom:1px solid rgba(232,121,249,0.3);padding:0.55rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;font-size:0.78rem;}
+.aff-banner-label{font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--finder-color);text-transform:uppercase;letter-spacing:0.1em;flex-shrink:0;}
+.aff-inputs{display:flex;gap:0.5rem;flex-wrap:wrap;flex:1;}
+.aff-input{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:0.68rem;padding:0.28rem 0.6rem;border-radius:4px;width:140px;outline:none;}
+.aff-input:focus{border-color:var(--finder-color);}
+.aff-save-btn{background:var(--finder-color);color:var(--bg);border:none;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;padding:0.28rem 0.85rem;border-radius:4px;cursor:pointer;flex-shrink:0;}
+.aff-status{font-size:0.68rem;color:var(--profit-good);display:none;}
+
+header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;}
+.logo{font-family:'Space Mono',monospace;font-size:1rem;color:var(--accent);letter-spacing:-0.02em;flex-shrink:0;}
+.logo span{color:var(--accent2);}
+.header-nav{display:flex;gap:0.2rem;flex-wrap:wrap;justify-content:flex-end;}
+.nav-btn{background:none;border:1px solid transparent;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;padding:0.3rem 0.6rem;border-radius:4px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.nav-btn:hover{color:var(--text);border-color:var(--border);background:var(--surface);}
+.nav-btn[data-cat="phones"].active{color:var(--phone-color);border-color:var(--phone-color);background:rgba(0,229,255,0.06);}
+.nav-btn[data-cat="laptops"].active{color:var(--laptop-color);border-color:var(--laptop-color);background:rgba(167,139,250,0.06);}
+.nav-btn[data-cat="desktops"].active{color:var(--desktop-color);border-color:var(--desktop-color);background:rgba(255,107,53,0.06);}
+.nav-btn[data-cat="consoles"].active{color:var(--console-color);border-color:var(--console-color);background:rgba(244,114,182,0.06);}
+.nav-btn[data-cat="vintage"].active{color:var(--vintage-color);border-color:var(--vintage-color);background:rgba(251,191,36,0.06);}
+.nav-btn[data-cat="finder"].active{color:var(--finder-color);border-color:var(--finder-color);background:rgba(232,121,249,0.06);}
+.nav-btn[data-cat="tools"].active{color:var(--accent);border-color:var(--accent);background:rgba(0,229,255,0.06);}
+.nav-btn[data-cat="profit"].active{color:var(--profit-good);border-color:var(--profit-good);background:rgba(127,255,107,0.06);}
+.nav-btn[data-cat="ai"].active{color:var(--ai-color);border-color:var(--ai-color);background:rgba(52,211,153,0.06);}
+.nav-btn[data-cat="local"].active{color:var(--local-color);border-color:var(--local-color);background:rgba(96,165,250,0.06);}
+
+.hero{padding:2.5rem 2rem 1.5rem;max-width:1400px;margin:0 auto;position:relative;z-index:1;}
+.hero-tag{font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--accent);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.6rem;opacity:0.8;}
+h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(2rem,4.5vw,4rem);font-weight:900;line-height:0.95;letter-spacing:-0.02em;text-transform:uppercase;margin-bottom:0.8rem;}
+h1 em{font-style:normal;color:var(--accent);}
+.hero-desc{font-size:0.9rem;color:var(--muted);max-width:600px;line-height:1.6;margin-bottom:1.5rem;}
+.stats-bar{display:flex;gap:2rem;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;gap:0.2rem;}
+.stat-num{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--accent);}
+.stat-label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+
+.content{max-width:1400px;margin:0 auto;padding:0 2rem 4rem;position:relative;z-index:1;}
+.section{display:none;}
+.section.active{display:block;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.section-title{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:900;text-transform:uppercase;letter-spacing:-0.01em;}
+.section-title.phones{color:var(--phone-color);}
+.section-title.laptops{color:var(--laptop-color);}
+.section-title.desktops{color:var(--desktop-color);}
+.section-title.consoles{color:var(--console-color);}
+.section-title.vintage{color:var(--vintage-color);}
+.section-title.ai-repair{color:var(--ai-color);}
+.section-title.local{color:var(--local-color);}
+.section-title.profit{color:var(--profit-good);}
+.section-title.finder{color:var(--finder-color);}
+.section-sub{font-size:0.8rem;color:var(--muted);font-family:'Space Mono',monospace;}
+
+/* ── AFFILIATE BUY BUTTONS ── */
+.buy-links{display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.35rem;}
+.buy-btn{display:inline-flex;align-items:center;gap:0.25rem;font-family:'Space Mono',monospace;font-size:0.6rem;padding:0.2rem 0.5rem;border-radius:3px;text-decoration:none;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;transition:opacity 0.15s;border:1px solid transparent;}
+.buy-btn:hover{opacity:0.8;}
+.buy-ebay{background:rgba(229,50,56,0.12);color:#ff6b6b;border-color:rgba(229,50,56,0.3);}
+.buy-amazon{background:rgba(255,153,0,0.12);color:#ffb347;border-color:rgba(255,153,0,0.3);}
+.buy-ifixit{background:rgba(0,176,240,0.12);color:#5dd5f5;border-color:rgba(0,176,240,0.3);}
+.buy-ali{background:rgba(255,106,0,0.12);color:#ffaa55;border-color:rgba(255,106,0,0.3);}
+.buy-newegg{background:rgba(166,200,0,0.12);color:#c8e840;border-color:rgba(166,200,0,0.3);}
+
+/* ── CARDS ── */
+.device-selector{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:2rem;}
+.device-chip{background:var(--surface);border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;padding:0.35rem 0.85rem;border-radius:100px;cursor:pointer;transition:all 0.2s;}
+.device-chip:hover{color:var(--text);border-color:var(--muted);}
+.device-chip.active-phone{color:var(--phone-color);border-color:var(--phone-color);background:rgba(0,229,255,0.06);}
+.device-chip.active-console{color:var(--console-color);border-color:var(--console-color);background:rgba(244,114,182,0.06);}
+.device-chip.active-vintage{color:var(--vintage-color);border-color:var(--vintage-color);background:rgba(251,191,36,0.06);}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.5rem;margin-bottom:2rem;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color 0.2s,transform 0.2s;}
+.card:hover{transform:translateY(-2px);border-color:var(--muted);}
+.card-header{padding:0.9rem 1.25rem 0.7rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:700;text-transform:uppercase;letter-spacing:0.02em;}
+.card-badge{font-family:'Space Mono',monospace;font-size:0.62rem;padding:0.18rem 0.45rem;border-radius:4px;text-transform:uppercase;letter-spacing:0.05em;}
+.badge-phone{background:rgba(0,229,255,0.12);color:var(--phone-color);border:1px solid rgba(0,229,255,0.25);}
+.badge-laptop{background:rgba(167,139,250,0.12);color:var(--laptop-color);border:1px solid rgba(167,139,250,0.25);}
+.badge-desktop{background:rgba(255,107,53,0.12);color:var(--desktop-color);border:1px solid rgba(255,107,53,0.25);}
+.badge-console{background:rgba(244,114,182,0.12);color:var(--console-color);border:1px solid rgba(244,114,182,0.25);}
+.badge-vintage{background:rgba(251,191,36,0.12);color:var(--vintage-color);border:1px solid rgba(251,191,36,0.25);}
+.card-body{padding:1rem 1.25rem;}
+
+.price-table{width:100%;border-collapse:collapse;}
+.price-table tr{border-bottom:1px solid rgba(255,255,255,0.04);}
+.price-table tr:last-child{border-bottom:none;}
+.price-table td{padding:0.4rem 0;font-size:0.85rem;vertical-align:top;}
+.price-table td:first-child{color:var(--muted);width:48%;}
+.price-table td.price-col{text-align:right;font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--text);white-space:nowrap;padding-left:0.5rem;}
+.price-table td.links-col{padding-left:0.5rem;}
+
+.value-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.9rem;margin-top:0.75rem;}
+.value-card-title{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.7rem;}
+.value-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;}
+.value-item{text-align:center;}
+.value-label{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:0.2rem;}
+.value-price{font-family:'Space Mono',monospace;font-size:0.82rem;font-weight:700;}
+.val-new{color:var(--profit-low);}
+.val-used{color:var(--profit-mid);}
+.val-dmg{color:var(--profit-good);}
+
+.market-section{margin-top:0.75rem;}
+.market-title{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.45rem;}
+.market-row{display:flex;justify-content:space-between;align-items:center;padding:0.32rem 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.82rem;}
+.market-row:last-child{border-bottom:none;}
+.market-name{color:var(--muted);font-size:0.76rem;}
+.market-price{font-family:'Space Mono',monospace;color:var(--text);font-size:0.78rem;}
+.sell-speed{font-size:0.65rem;padding:0.12rem 0.38rem;border-radius:3px;font-family:'Space Mono',monospace;}
+.speed-hot{background:rgba(127,255,107,0.12);color:var(--profit-good);}
+.speed-ok{background:rgba(255,214,10,0.12);color:var(--profit-mid);}
+.speed-slow{background:rgba(255,77,77,0.12);color:var(--profit-low);}
+
+.flip-score{display:inline-flex;align-items:center;gap:0.3rem;font-family:'Space Mono',monospace;font-size:0.72rem;padding:0.18rem 0.45rem;border-radius:4px;}
+.flip-a{background:rgba(127,255,107,0.12);color:var(--profit-good);border:1px solid rgba(127,255,107,0.25);}
+.flip-b{background:rgba(255,214,10,0.12);color:var(--profit-mid);border:1px solid rgba(255,214,10,0.25);}
+.flip-c{background:rgba(255,77,77,0.12);color:var(--profit-low);border:1px solid rgba(255,77,77,0.25);}
+
+/* ── DESKTOP TABLES ── */
+.parts-category{margin-bottom:2.5rem;}
+.parts-cat-title{font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:900;text-transform:uppercase;color:var(--desktop-color);margin-bottom:1rem;display:flex;align-items:center;gap:0.75rem;}
+.parts-cat-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.parts-table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;overflow-x:auto;}
+table.full-table{width:100%;border-collapse:collapse;font-size:0.84rem;}
+table.full-table thead tr{background:var(--surface2);border-bottom:1px solid var(--border);}
+table.full-table th{padding:0.7rem 1rem;text-align:left;font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);white-space:nowrap;}
+table.full-table td{padding:0.6rem 1rem;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;}
+table.full-table tr:last-child td{border-bottom:none;}
+table.full-table tbody tr:hover{background:rgba(255,255,255,0.02);}
+.tier-badge{font-family:'Space Mono',monospace;font-size:0.62rem;padding:0.18rem 0.45rem;border-radius:3px;}
+.tier-entry{background:rgba(127,255,107,0.1);color:var(--profit-good);border:1px solid rgba(127,255,107,0.2);}
+.tier-mid{background:rgba(255,214,10,0.1);color:var(--profit-mid);border:1px solid rgba(255,214,10,0.2);}
+.tier-high{background:rgba(255,77,77,0.1);color:var(--profit-low);border:1px solid rgba(255,77,77,0.2);}
+.tier-extreme{background:rgba(167,139,250,0.1);color:var(--laptop-color);border:1px solid rgba(167,139,250,0.2);}
+.trend-up{color:var(--profit-low);}
+.trend-down{color:var(--profit-good);}
+.trend-stable{color:var(--profit-mid);}
+.mono{font-family:'Space Mono',monospace;font-size:0.78rem;}
+
+/* ── VINTAGE ── */
+.vintage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;margin-bottom:2rem;}
+.vintage-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color 0.2s,transform 0.2s;}
+.vintage-card:hover{transform:translateY(-2px);border-color:var(--vintage-color);}
+.vc-header{padding:0.9rem 1.25rem 0.7rem;border-bottom:1px solid var(--border);background:linear-gradient(90deg,rgba(251,191,36,0.06),transparent);display:flex;align-items:center;justify-content:space-between;}
+.vc-title{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;text-transform:uppercase;color:var(--vintage-color);}
+.vc-era{font-family:'Space Mono',monospace;font-size:0.62rem;color:var(--muted);}
+.vc-body{padding:1rem 1.25rem;}
+.vc-desc{font-size:0.82rem;color:var(--muted);line-height:1.5;margin-bottom:0.9rem;}
+.collectibility{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;}
+.coll-label{font-size:0.7rem;color:var(--muted);font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.08em;width:90px;flex-shrink:0;}
+.coll-bar{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.coll-fill{height:100%;border-radius:3px;background:var(--vintage-color);}
+.coll-num{font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--vintage-color);width:28px;text-align:right;flex-shrink:0;}
+.ci-title{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.45rem;margin-top:0.75rem;}
+.ci-list{list-style:none;display:flex;flex-direction:column;gap:0.45rem;}
+.ci-list li{font-size:0.8rem;color:var(--text);}
+.ci-row{display:flex;justify-content:space-between;align-items:center;}
+.ci-fix{font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--profit-mid);}
+
+/* ── PARTS FINDER ── */
+.finder-hero{background:linear-gradient(135deg,rgba(232,121,249,0.08),rgba(0,229,255,0.04));border:1px solid rgba(232,121,249,0.2);border-radius:16px;padding:2rem;margin-bottom:2rem;}
+.finder-hero-title{font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;font-weight:900;text-transform:uppercase;color:var(--finder-color);margin-bottom:0.4rem;}
+.finder-hero-sub{font-size:0.88rem;color:var(--muted);line-height:1.6;max-width:600px;}
+.finder-search-wrap{display:flex;gap:0.75rem;margin-top:1.25rem;flex-wrap:wrap;}
+.finder-input{flex:1;min-width:200px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'Barlow',sans-serif;font-size:0.95rem;padding:0.75rem 1.1rem;border-radius:8px;outline:none;transition:border-color 0.2s;}
+.finder-input:focus{border-color:var(--finder-color);}
+.finder-btn{background:var(--finder-color);color:var(--bg);border:none;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.95rem;text-transform:uppercase;letter-spacing:0.1em;padding:0.75rem 1.5rem;border-radius:8px;cursor:pointer;transition:opacity 0.2s;flex-shrink:0;}
+.finder-btn:hover{opacity:0.85;}
+.finder-btn:disabled{opacity:0.4;cursor:not-allowed;}
+.finder-suggestions{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.75rem;}
+.finder-sug{background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:'Barlow',sans-serif;font-size:0.76rem;padding:0.28rem 0.7rem;border-radius:100px;cursor:pointer;transition:all 0.15s;}
+.finder-sug:hover{color:var(--finder-color);border-color:var(--finder-color);background:rgba(232,121,249,0.05);}
+.finder-results{margin-top:2rem;}
+.finder-result-header{font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:900;text-transform:uppercase;color:var(--finder-color);margin-bottom:1rem;display:flex;align-items:center;gap:0.75rem;}
+.finder-result-header::after{content:'';flex:1;height:1px;background:rgba(232,121,249,0.2);}
+.finder-parts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;}
+.finder-part-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;transition:border-color 0.2s;}
+.finder-part-card:hover{border-color:rgba(232,121,249,0.4);}
+.fpc-name{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;text-transform:uppercase;color:var(--text);margin-bottom:0.2rem;}
+.fpc-price{font-family:'Space Mono',monospace;font-size:0.82rem;color:var(--profit-mid);margin-bottom:0.6rem;}
+.fpc-note{font-size:0.76rem;color:var(--muted);line-height:1.4;margin-bottom:0.6rem;}
+.finder-loading{text-align:center;padding:3rem;color:var(--muted);}
+.finder-loading-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--finder-color);margin:0 3px;animation:typing 1.2s infinite;}
+.finder-loading-dot:nth-child(2){animation-delay:0.2s;}
+.finder-loading-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-6px);opacity:1}}
+.finder-empty{text-align:center;padding:2rem;color:var(--muted);font-size:0.88rem;}
+.ai-source-badge{display:inline-flex;align-items:center;gap:0.3rem;font-family:'Space Mono',monospace;font-size:0.6rem;background:rgba(52,211,153,0.1);color:var(--ai-color);border:1px solid rgba(52,211,153,0.25);padding:0.15rem 0.45rem;border-radius:3px;margin-left:0.5rem;vertical-align:middle;}
+
+/* ── TOOLS ── */
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:2rem;}
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem;transition:border-color 0.2s;}
+.tool-card:hover{border-color:var(--muted);}
+.tool-icon{font-size:1.4rem;margin-bottom:0.4rem;}
+.tool-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.9rem;text-transform:uppercase;margin-bottom:0.2rem;}
+.tool-price{font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--accent);}
+.tool-desc{font-size:0.76rem;color:var(--muted);margin-top:0.2rem;line-height:1.4;}
+
+/* ── PROFIT CALC ── */
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+.calc-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;}
+.calc-title{font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:700;text-transform:uppercase;color:var(--profit-good);margin-bottom:1.25rem;letter-spacing:0.02em;}
+.form-group{margin-bottom:0.9rem;}
+.form-label{display:block;font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.35rem;font-family:'Barlow Condensed',sans-serif;font-weight:600;}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:0.88rem;padding:0.55rem 0.85rem;border-radius:6px;outline:none;transition:border-color 0.2s;}
+.form-input:focus{border-color:var(--profit-good);}
+.form-select{appearance:none;cursor:pointer;}
+.calc-btn{width:100%;background:var(--profit-good);color:var(--bg);border:none;font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:0.75rem;border-radius:6px;cursor:pointer;margin-top:0.4rem;transition:opacity 0.2s;}
+.calc-btn:hover{opacity:0.9;}
+.result-panel{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1.2rem;margin-top:1rem;display:none;}
+.result-panel.show{display:block;animation:fadeIn 0.3s ease;}
+.result-big{font-family:'Space Mono',monospace;font-size:2.2rem;font-weight:700;margin:0.4rem 0;}
+.result-label{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-family:'Barlow Condensed',sans-serif;font-weight:600;}
+.result-breakdown{margin-top:0.9rem;border-top:1px solid var(--border);padding-top:0.9rem;}
+.result-row{display:flex;justify-content:space-between;font-size:0.83rem;padding:0.28rem 0;}
+.result-row .label{color:var(--muted);}
+.result-row .val{font-family:'Space Mono',monospace;}
+.rec-box{background:var(--surface);border-left:3px solid var(--profit-good);padding:0.7rem 1rem;border-radius:0 6px 6px 0;margin-top:0.9rem;font-size:0.83rem;line-height:1.5;color:var(--text);}
+
+/* ── AI CHAT ── */
+.ai-hero{background:linear-gradient(135deg,rgba(52,211,153,0.08),rgba(0,229,255,0.04));border:1px solid rgba(52,211,153,0.2);border-radius:16px;padding:2rem;margin-bottom:2rem;}
+.ai-hero-title{font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;font-weight:900;text-transform:uppercase;color:var(--ai-color);margin-bottom:0.5rem;}
+.ai-hero-sub{font-size:0.9rem;color:var(--muted);line-height:1.6;max-width:600px;}
+.ai-chat-wrap{display:grid;grid-template-columns:1fr 300px;gap:1.5rem;}
+@media(max-width:900px){.ai-chat-wrap{grid-template-columns:1fr;}}
+.ai-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:520px;}
+.ai-panel-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.75rem;}
+.ai-status-dot{width:8px;height:8px;border-radius:50%;background:var(--ai-color);box-shadow:0 0 8px var(--ai-color);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.ai-panel-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.95rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--ai-color);}
+.ai-messages{flex:1;overflow-y:auto;padding:1.25rem;display:flex;flex-direction:column;gap:1rem;}
+.ai-msg{max-width:85%;}
+.ai-msg.bot{align-self:flex-start;}
+.ai-msg.user{align-self:flex-end;}
+.ai-bubble{padding:0.75rem 1rem;border-radius:12px;font-size:0.875rem;line-height:1.6;}
+.bot .ai-bubble{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px 12px 12px 12px;}
+.user .ai-bubble{background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.25);color:var(--text);border-radius:12px 4px 12px 12px;}
+.ai-label{font-family:'Space Mono',monospace;font-size:0.62rem;color:var(--muted);margin-bottom:0.3rem;}
+.user .ai-label{text-align:right;}
+.ai-input-area{padding:1rem;border-top:1px solid var(--border);display:flex;gap:0.75rem;}
+.ai-input{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'Barlow',sans-serif;font-size:0.875rem;padding:0.65rem 1rem;border-radius:8px;outline:none;transition:border-color 0.2s;resize:none;height:44px;}
+.ai-input:focus{border-color:var(--ai-color);}
+.ai-send{background:var(--ai-color);color:var(--bg);border:none;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.08em;padding:0.65rem 1.1rem;border-radius:8px;cursor:pointer;transition:opacity 0.2s;flex-shrink:0;}
+.ai-send:hover{opacity:0.85;}
+.ai-send:disabled{opacity:0.4;cursor:not-allowed;}
+.quick-prompts{padding:0 1.25rem 1rem;}
+.qp-label{font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.5rem;}
+.qp-grid{display:flex;flex-wrap:wrap;gap:0.4rem;}
+.qp-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:'Barlow',sans-serif;font-size:0.76rem;padding:0.3rem 0.7rem;border-radius:100px;cursor:pointer;transition:all 0.15s;}
+.qp-btn:hover{color:var(--ai-color);border-color:var(--ai-color);background:rgba(52,211,153,0.05);}
+.repair-links-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.rlp-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);}
+.rlp-title{font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text);}
+.rlp-sub{font-size:0.72rem;color:var(--muted);margin-top:0.2rem;}
+.repair-links{padding:1rem 1.25rem;display:flex;flex-direction:column;gap:0.65rem;max-height:460px;overflow-y:auto;}
+.repair-link-item{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.7rem;text-decoration:none;color:var(--text);transition:border-color 0.2s;display:block;}
+.repair-link-item:hover{border-color:var(--ai-color);background:rgba(52,211,153,0.04);}
+.rli-site{font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--ai-color);margin-bottom:0.15rem;text-transform:uppercase;}
+.rli-title{font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700;text-transform:uppercase;margin-bottom:0.1rem;}
+.rli-desc{font-size:0.72rem;color:var(--muted);line-height:1.4;}
+.typing-indicator{display:flex;gap:4px;align-items:center;padding:0.75rem 1rem;}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typing 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:0.2s}
+.typing-dot:nth-child(3){animation-delay:0.4s}
+
+/* ── LOCAL ── */
+.local-coming{background:linear-gradient(135deg,rgba(96,165,250,0.08),rgba(0,229,255,0.04));border:1px solid rgba(96,165,250,0.25);border-radius:16px;padding:3rem 2rem;text-align:center;margin-bottom:2rem;}
+.coming-title{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:900;text-transform:uppercase;color:var(--local-color);margin-bottom:0.5rem;}
+.coming-sub{font-size:0.95rem;color:var(--muted);max-width:500px;margin:0 auto 2rem;line-height:1.6;}
+.coming-features{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-bottom:2rem;text-align:left;}
+.cf-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem;}
+.cf-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.95rem;text-transform:uppercase;color:var(--local-color);margin-bottom:0.3rem;}
+.cf-desc{font-size:0.8rem;color:var(--muted);line-height:1.4;}
+.notify-form{display:flex;gap:0.75rem;max-width:420px;margin:0 auto;}
+.notify-input{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'Barlow',sans-serif;font-size:0.875rem;padding:0.65rem 1rem;border-radius:8px;outline:none;}
+.notify-btn{background:var(--local-color);color:var(--bg);border:none;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;text-transform:uppercase;padding:0.65rem 1.25rem;border-radius:8px;cursor:pointer;}
+
+.disclaimer{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent2);border-radius:0 8px 8px 0;padding:0.9rem 1.2rem;font-size:0.78rem;color:var(--muted);line-height:1.6;margin-top:2rem;}
+.disclaimer strong{color:var(--accent2);}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--muted);}
+
+@media(max-width:768px){
+  .calc-grid{grid-template-columns:1fr;}
+  .cards-grid{grid-template-columns:1fr;}
+  .vintage-grid{grid-template-columns:1fr;}
+  .header-nav{display:none;}
+  .mobile-tab-row{display:flex!important;}
+  .aff-inputs{gap:0.3rem;}
+  .aff-input{width:110px;}
+}
+.mobile-tab-row{display:none;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.5rem;}
+.mtb{background:var(--surface);border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;padding:0.3rem 0.6rem;border-radius:4px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<!-- ── AFFILIATE CONFIG BANNER ── -->
+<div class="aff-banner">
+  <span class="aff-banner-label">🔗 Affiliate IDs</span>
+  <div class="aff-inputs">
+    <input class="aff-input" id="aff-ebay" placeholder="eBay Campaign ID" title="eBay Partner Network Campaign ID">
+    <input class="aff-input" id="aff-amazon" placeholder="Amazon tag (yourname-20)" title="Amazon Associates tag">
+    <input class="aff-input" id="aff-ifixit" placeholder="iFixit Ref Code" title="iFixit referral code">
+    <input class="aff-input" id="aff-ali" placeholder="AliExpress App Key" title="AliExpress affiliate app key">
+  </div>
+  <button class="aff-save-btn" onclick="saveAffIds()">Save IDs</button>
+  <span class="aff-status" id="aff-status">✓ Saved!</span>
+</div>
+
+<header>
+  <div class="logo">WeRepair<span>Hub</span>AI</div>
+  <nav class="header-nav">
+    <button class="nav-btn active" data-cat="phones" onclick="showSection('phones',this)">📱 Phones</button>
+    <button class="nav-btn" data-cat="laptops" onclick="showSection('laptops',this)">💻 Laptops</button>
+    <button class="nav-btn" data-cat="desktops" onclick="showSection('desktops',this)">🖥️ Desktops</button>
+    <button class="nav-btn" data-cat="consoles" onclick="showSection('consoles',this)">🎮 Consoles</button>
+    <button class="nav-btn" data-cat="vintage" onclick="showSection('vintage',this)">📻 Vintage</button>
+    <button class="nav-btn" data-cat="finder" onclick="showSection('finder',this)">🔍 Parts Finder</button>
+    <button class="nav-btn" data-cat="tools" onclick="showSection('tools',this)">🔧 Tools</button>
+    <button class="nav-btn" data-cat="profit" onclick="showSection('profit',this)">💰 Profit</button>
+    <button class="nav-btn" data-cat="ai" onclick="showSection('ai',this)">🤖 AI Repair</button>
+    <button class="nav-btn" data-cat="local" onclick="showSection('local',this)">📍 Find a Tech</button>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="hero-tag">// WeRepairHubAI — Repair Intelligence Platform v4.0</div>
+  <h1>Parts, Prices<br>&amp; <em>Profit</em></h1>
+  <p class="hero-desc">Real-world repair costs, affiliate buy links, parts compatibility finder, AI troubleshooting, and profit tools — for flippers, techs, and enthusiasts.</p>
+  <div class="stats-bar">
+    <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Part Listings</span></div>
+    <div class="stat"><span class="stat-num">4</span><span class="stat-label">Affiliate Stores</span></div>
+    <div class="stat"><span class="stat-num">NEW</span><span class="stat-label">Parts Finder</span></div>
+    <div class="stat"><span class="stat-num">AI</span><span class="stat-label">Repair Assistant</span></div>
+  </div>
+</div>
+
+<div class="content">
+<div class="mobile-tab-row">
+  <button class="mtb" onclick="showSection('phones',null)">📱</button>
+  <button class="mtb" onclick="showSection('laptops',null)">💻</button>
+  <button class="mtb" onclick="showSection('desktops',null)">🖥️</button>
+  <button class="mtb" onclick="showSection('consoles',null)">🎮</button>
+  <button class="mtb" onclick="showSection('vintage',null)">📻</button>
+  <button class="mtb" onclick="showSection('finder',null)">🔍</button>
+  <button class="mtb" onclick="showSection('tools',null)">🔧</button>
+  <button class="mtb" onclick="showSection('profit',null)">💰</button>
+  <button class="mtb" onclick="showSection('ai',null)">🤖</button>
+  <button class="mtb" onclick="showSection('local',null)">📍</button>
+</div>
+
+<!-- ===== PHONES ===== -->
+<div class="section active" id="sec-phones">
+  <div class="section-header">
+    <div><div class="section-title phones">📱 Smartphone Repairs</div><div class="section-sub">Parts cost · Affiliate buy links · Flip scores</div></div>
+  </div>
+  <div class="device-selector" id="phone-filter">
+    <button class="device-chip active-phone" onclick="filterPhones('all',this)">All Devices</button>
+    <button class="device-chip" onclick="filterPhones('apple',this)">Apple iPhone</button>
+    <button class="device-chip" onclick="filterPhones('samsung',this)">Samsung Galaxy</button>
+    <button class="device-chip" onclick="filterPhones('google',this)">Google Pixel</button>
+    <button class="device-chip" onclick="filterPhones('other',this)">Other Android</button>
+  </div>
+  <div class="cards-grid" id="phones-grid">
+
+    <div class="card phone-card" data-brand="apple">
+      <div class="card-header"><span class="card-title">iPhone 15 Pro Max</span><span class="card-badge badge-phone">Apple</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$1,199</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$780</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$280</span></div></div></div>
+        <br>
+        <table class="price-table">
+          <tr><td>OLED Screen Assembly</td><td class="price-col">$180–$260</td><td class="links-col"><div class="buy-links" data-query="iPhone 15 Pro Max OLED screen assembly"></div></td></tr>
+          <tr><td>Battery (3650mAh)</td><td class="price-col">$18–$35</td><td class="links-col"><div class="buy-links" data-query="iPhone 15 Pro Max battery replacement"></div></td></tr>
+          <tr><td>Rear Camera Module</td><td class="price-col">$90–$150</td><td class="links-col"><div class="buy-links" data-query="iPhone 15 Pro Max rear camera module"></div></td></tr>
+          <tr><td>Charging Port</td><td class="price-col">$12–$22</td><td class="links-col"><div class="buy-links" data-query="iPhone 15 Pro Max USB-C charging port"></div></td></tr>
+          <tr><td>Back Glass Panel</td><td class="price-col">$25–$50</td><td class="links-col"><div class="buy-links" data-query="iPhone 15 Pro Max back glass"></div></td></tr>
+        </table>
+        <div class="market-section"><div class="market-title">Secondary Market Sell Rates</div>
+          <div class="market-row"><span class="market-name">eBay (repaired)</span><span class="market-price">$820–$920</span><span class="sell-speed speed-hot">🔥 Fast</span></div>
+          <div class="market-row"><span class="market-name">Facebook Marketplace</span><span class="market-price">$750–$850</span><span class="sell-speed speed-hot">🔥 Fast</span></div>
+        </div>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-a">★ A — High Profit</span></div>
+      </div>
+    </div>
+
+    <div class="card phone-card" data-brand="apple">
+      <div class="card-header"><span class="card-title">iPhone 14 / 14 Plus</span><span class="card-badge badge-phone">Apple</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$699</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$420</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$120</span></div></div></div>
+        <br>
+        <table class="price-table">
+          <tr><td>OLED Screen Assembly</td><td class="price-col">$80–$140</td><td class="links-col"><div class="buy-links" data-query="iPhone 14 OLED screen assembly"></div></td></tr>
+          <tr><td>Battery (3279mAh)</td><td class="price-col">$12–$22</td><td class="links-col"><div class="buy-links" data-query="iPhone 14 battery replacement"></div></td></tr>
+          <tr><td>Rear Camera Module</td><td class="price-col">$55–$95</td><td class="links-col"><div class="buy-links" data-query="iPhone 14 rear camera module"></div></td></tr>
+          <tr><td>Charging Port</td><td class="price-col">$10–$18</td><td class="links-col"><div class="buy-links" data-query="iPhone 14 lightning charging port"></div></td></tr>
+        </table>
+        <div class="market-section"><div class="market-title">Secondary Market</div>
+          <div class="market-row"><span class="market-name">eBay</span><span class="market-price">$440–$520</span><span class="sell-speed speed-hot">🔥 Fast</span></div>
+        </div>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-a">★ A — High Profit</span></div>
+      </div>
+    </div>
+
+    <div class="card phone-card" data-brand="apple">
+      <div class="card-header"><span class="card-title">iPhone 13 / 13 Pro</span><span class="card-badge badge-phone">Apple</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$599</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$310</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$80</span></div></div></div>
+        <br>
+        <table class="price-table">
+          <tr><td>OLED Screen Assembly</td><td class="price-col">$55–$100</td><td class="links-col"><div class="buy-links" data-query="iPhone 13 OLED screen assembly"></div></td></tr>
+          <tr><td>Battery (3227mAh)</td><td class="price-col">$10–$20</td><td class="links-col"><div class="buy-links" data-query="iPhone 13 battery replacement"></div></td></tr>
+          <tr><td>Rear Camera Module</td><td class="price-col">$40–$80</td><td class="links-col"><div class="buy-links" data-query="iPhone 13 rear camera module"></div></td></tr>
+          <tr><td>Back Glass</td><td class="price-col">$12–$28</td><td class="links-col"><div class="buy-links" data-query="iPhone 13 back glass"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-b">★ B — Good Profit</span></div>
+      </div>
+    </div>
+
+    <div class="card phone-card" data-brand="samsung">
+      <div class="card-header"><span class="card-title">Samsung Galaxy S24 Ultra</span><span class="card-badge badge-phone">Samsung</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$1,299</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$820</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$250</span></div></div></div>
+        <br>
+        <table class="price-table">
+          <tr><td>Dynamic AMOLED Screen</td><td class="price-col">$220–$320</td><td class="links-col"><div class="buy-links" data-query="Samsung Galaxy S24 Ultra AMOLED screen"></div></td></tr>
+          <tr><td>Battery (5000mAh)</td><td class="price-col">$22–$40</td><td class="links-col"><div class="buy-links" data-query="Samsung S24 Ultra battery replacement"></div></td></tr>
+          <tr><td>Rear Camera Array</td><td class="price-col">$110–$180</td><td class="links-col"><div class="buy-links" data-query="Samsung S24 Ultra rear camera module"></div></td></tr>
+          <tr><td>S-Pen Module</td><td class="price-col">$18–$35</td><td class="links-col"><div class="buy-links" data-query="Samsung S24 Ultra S-Pen replacement"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-b">★ B — Good Profit</span></div>
+      </div>
+    </div>
+
+    <div class="card phone-card" data-brand="samsung">
+      <div class="card-header"><span class="card-title">Samsung Galaxy S23 / S23+</span><span class="card-badge badge-phone">Samsung</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$699</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$400</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$100</span></div></div></div>
+        <br>
+        <table class="price-table">
+          <tr><td>Dynamic AMOLED Screen</td><td class="price-col">$95–$155</td><td class="links-col"><div class="buy-links" data-query="Samsung S23 AMOLED screen assembly"></div></td></tr>
+          <tr><td>Battery (3900mAh)</td><td class="price-col">$15–$28</td><td class="links-col"><div class="buy-links" data-query="Samsung S23 battery replacement"></div></td></tr>
+          <tr><td>Rear Camera Module</td><td class="price-col">$60–$110</td><td class="links-col"><div class="buy-links" data-query="Samsung S23 rear camera module"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-b">★ B — Good Profit</span></div>
+      </div>
+    </div>
+
+    <div class="card phone-card" data-brand="google">
+      <div class="card-header"><span class="card-title">Google Pixel 8 / 8 Pro</span><span class="card-badge badge-phone">Google</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$699</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$380</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$90</span></div></div></div>
+        <br>
+        <table class="price-table">
+          <tr><td>OLED Screen Assembly</td><td class="price-col">$85–$140</td><td class="links-col"><div class="buy-links" data-query="Google Pixel 8 OLED screen assembly"></div></td></tr>
+          <tr><td>Battery (4575mAh)</td><td class="price-col">$18–$30</td><td class="links-col"><div class="buy-links" data-query="Google Pixel 8 battery replacement"></div></td></tr>
+          <tr><td>Rear Camera Bar Module</td><td class="price-col">$70–$120</td><td class="links-col"><div class="buy-links" data-query="Google Pixel 8 camera bar module"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-c">★ C — Slim Margin</span></div>
+      </div>
+    </div>
+
+    <div class="card phone-card" data-brand="apple">
+      <div class="card-header"><span class="card-title">iPhone SE (3rd Gen)</span><span class="card-badge badge-phone">Apple</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$429</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$200</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$55</span></div></div></div>
+        <br>
+        <table class="price-table">
+          <tr><td>LCD Screen Assembly</td><td class="price-col">$35–$60</td><td class="links-col"><div class="buy-links" data-query="iPhone SE 3rd gen LCD screen assembly"></div></td></tr>
+          <tr><td>Battery (2018mAh)</td><td class="price-col">$8–$16</td><td class="links-col"><div class="buy-links" data-query="iPhone SE 3rd gen battery replacement"></div></td></tr>
+          <tr><td>Rear Camera Module</td><td class="price-col">$20–$40</td><td class="links-col"><div class="buy-links" data-query="iPhone SE 3rd gen rear camera"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-b">★ B — Good Profit</span></div>
+      </div>
+    </div>
+
+    <div class="card phone-card" data-brand="other">
+      <div class="card-header"><span class="card-title">OnePlus 12 / 12R</span><span class="card-badge badge-phone">Other</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$499</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$280</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$65</span></div></div></div>
+        <br>
+        <table class="price-table">
+          <tr><td>AMOLED Screen Assembly</td><td class="price-col">$70–$110</td><td class="links-col"><div class="buy-links" data-query="OnePlus 12 AMOLED screen assembly"></div></td></tr>
+          <tr><td>Battery (5400mAh)</td><td class="price-col">$16–$28</td><td class="links-col"><div class="buy-links" data-query="OnePlus 12 battery replacement"></div></td></tr>
+          <tr><td>Charging Port</td><td class="price-col">$8–$15</td><td class="links-col"><div class="buy-links" data-query="OnePlus 12 charging port USB-C"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-c">★ C — Slim Margin</span></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="disclaimer"><strong>Affiliate Disclosure:</strong> Buy links may include affiliate tracking IDs. You earn a commission when users purchase through these links at no extra cost to the buyer.</div>
+</div>
+
+<!-- ===== LAPTOPS ===== -->
+<div class="section" id="sec-laptops">
+  <div class="section-header"><div><div class="section-title laptops">💻 Laptop Repairs</div><div class="section-sub">Screen replacements · Battery · Memory · Storage upgrades</div></div></div>
+  <div class="cards-grid">
+    <div class="card"><div class="card-header"><span class="card-title">MacBook Pro 14"/16" M3</span><span class="card-badge badge-laptop">Apple</span></div><div class="card-body">
+      <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$1,999</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$1,380</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$550</span></div></div></div>
+      <br><table class="price-table">
+        <tr><td>Retina Display Assembly</td><td class="price-col">$380–$620</td><td class="links-col"><div class="buy-links" data-query="MacBook Pro 14 M3 display assembly"></div></td></tr>
+        <tr><td>Battery (70Wh)</td><td class="price-col">$55–$90</td><td class="links-col"><div class="buy-links" data-query="MacBook Pro 14 M3 battery replacement"></div></td></tr>
+        <tr><td>Top Case w/ keyboard</td><td class="price-col">$200–$380</td><td class="links-col"><div class="buy-links" data-query="MacBook Pro 14 top case keyboard"></div></td></tr>
+        <tr><td>MagSafe / USB-C Port</td><td class="price-col">$25–$55</td><td class="links-col"><div class="buy-links" data-query="MacBook Pro M3 MagSafe port board"></div></td></tr>
+      </table>
+    </div></div>
+
+    <div class="card"><div class="card-header"><span class="card-title">MacBook Air M2 / M3</span><span class="card-badge badge-laptop">Apple</span></div><div class="card-body">
+      <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$1,099</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$720</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$250</span></div></div></div>
+      <br><table class="price-table">
+        <tr><td>Liquid Retina Display</td><td class="price-col">$260–$420</td><td class="links-col"><div class="buy-links" data-query="MacBook Air M2 Retina display assembly"></div></td></tr>
+        <tr><td>Battery (52.6Wh)</td><td class="price-col">$45–$75</td><td class="links-col"><div class="buy-links" data-query="MacBook Air M2 battery replacement"></div></td></tr>
+        <tr><td>Top Case / Keyboard</td><td class="price-col">$160–$280</td><td class="links-col"><div class="buy-links" data-query="MacBook Air M2 top case keyboard"></div></td></tr>
+      </table>
+    </div></div>
+
+    <div class="card"><div class="card-header"><span class="card-title">Dell XPS 15 (9530/9520)</span><span class="card-badge badge-laptop">Dell</span></div><div class="card-body">
+      <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$1,399</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$780</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$220</span></div></div></div>
+      <br><table class="price-table">
+        <tr><td>4K OLED / FHD Display</td><td class="price-col">$180–$350</td><td class="links-col"><div class="buy-links" data-query="Dell XPS 15 9530 screen replacement"></div></td></tr>
+        <tr><td>Battery (86Wh)</td><td class="price-col">$40–$70</td><td class="links-col"><div class="buy-links" data-query="Dell XPS 15 9530 battery replacement"></div></td></tr>
+        <tr><td>RAM DDR5 32GB upgrade</td><td class="price-col">$55–$90</td><td class="links-col"><div class="buy-links" data-query="Dell XPS 15 DDR5 RAM upgrade 32GB"></div></td></tr>
+        <tr><td>NVMe SSD upgrade</td><td class="price-col">$65–$110</td><td class="links-col"><div class="buy-links" data-query="Dell XPS 15 NVMe SSD upgrade PCIe 4"></div></td></tr>
+      </table>
+    </div></div>
+
+    <div class="card"><div class="card-header"><span class="card-title">Lenovo ThinkPad X1 Carbon</span><span class="card-badge badge-laptop">Lenovo</span></div><div class="card-body">
+      <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$1,449</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$550</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$140</span></div></div></div>
+      <br><table class="price-table">
+        <tr><td>IPS/OLED Display Panel</td><td class="price-col">$130–$280</td><td class="links-col"><div class="buy-links" data-query="Lenovo ThinkPad X1 Carbon display replacement"></div></td></tr>
+        <tr><td>Battery (57Wh)</td><td class="price-col">$35–$60</td><td class="links-col"><div class="buy-links" data-query="Lenovo ThinkPad X1 Carbon battery replacement"></div></td></tr>
+        <tr><td>NVMe SSD upgrade</td><td class="price-col">$55–$100</td><td class="links-col"><div class="buy-links" data-query="Lenovo ThinkPad X1 NVMe SSD upgrade"></div></td></tr>
+      </table>
+    </div></div>
+
+    <div class="card"><div class="card-header"><span class="card-title">Framework Laptop 13/16</span><span class="card-badge badge-laptop">Framework</span></div><div class="card-body">
+      <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$1,049</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$620</span></div><div class="value-item"><span class="value-label">Damaged</span><span class="value-price val-dmg">$200</span></div></div></div>
+      <br><table class="price-table">
+        <tr><td>Display Assembly</td><td class="price-col">$90–$160</td><td class="links-col"><div class="buy-links" data-query="Framework Laptop 13 display assembly"></div></td></tr>
+        <tr><td>Battery (55Wh)</td><td class="price-col">$40–$65</td><td class="links-col"><div class="buy-links" data-query="Framework Laptop battery replacement"></div></td></tr>
+        <tr><td>Mainboard swap i5→i7</td><td class="price-col">$200–$380</td><td class="links-col"><div class="buy-links" data-query="Framework Laptop mainboard upgrade"></div></td></tr>
+        <tr><td>Expansion Cards USB-C</td><td class="price-col">$9–$49 ea</td><td class="links-col"><div class="buy-links" data-query="Framework Laptop expansion card USB-C"></div></td></tr>
+      </table>
+    </div></div>
+  </div>
+  <div class="disclaimer"><strong>Note:</strong> Laptop part prices from iFixit, eBay OEM listings, and authorized distributors.</div>
+</div>
+
+<!-- ===== DESKTOPS ===== -->
+<div class="section" id="sec-desktops">
+  <div class="section-header"><div><div class="section-title desktops">🖥️ Desktop PC Parts</div><div class="section-sub">GPUs · CPUs · Memory · Storage — with buy links</div></div></div>
+  <div class="parts-category"><div class="parts-cat-title">🎮 Graphics Cards (GPU)</div>
+    <div class="parts-table-wrap"><table class="full-table">
+      <thead><tr><th>Model</th><th>VRAM</th><th>New Retail</th><th>Used Market</th><th>Tier</th><th>Buy</th></tr></thead>
+      <tbody>
+        <tr><td>NVIDIA RTX 5090</td><td>32GB GDDR7</td><td class="mono">$1,999</td><td class="mono">$2,100–$2,800</td><td><span class="tier-badge tier-extreme">Extreme</span></td><td><div class="buy-links" data-query="NVIDIA RTX 5090 GPU"></div></td></tr>
+        <tr><td>NVIDIA RTX 5080</td><td>16GB GDDR7</td><td class="mono">$999</td><td class="mono">$1,050–$1,400</td><td><span class="tier-badge tier-extreme">Extreme</span></td><td><div class="buy-links" data-query="NVIDIA RTX 5080 GPU"></div></td></tr>
+        <tr><td>NVIDIA RTX 4090</td><td>24GB GDDR6X</td><td class="mono">$1,599</td><td class="mono">$1,200–$1,450</td><td><span class="tier-badge tier-high">High-End</span></td><td><div class="buy-links" data-query="NVIDIA RTX 4090 GPU"></div></td></tr>
+        <tr><td>NVIDIA RTX 4080 Super</td><td>16GB GDDR6X</td><td class="mono">$999</td><td class="mono">$750–$920</td><td><span class="tier-badge tier-high">High-End</span></td><td><div class="buy-links" data-query="NVIDIA RTX 4080 Super GPU"></div></td></tr>
+        <tr><td>NVIDIA RTX 4070 Super</td><td>12GB GDDR6X</td><td class="mono">$599</td><td class="mono">$440–$540</td><td><span class="tier-badge tier-mid">Mid-Range</span></td><td><div class="buy-links" data-query="NVIDIA RTX 4070 Super GPU"></div></td></tr>
+        <tr><td>AMD RX 9070 XT</td><td>16GB GDDR6</td><td class="mono">$599</td><td class="mono">$580–$750</td><td><span class="tier-badge tier-high">High-End</span></td><td><div class="buy-links" data-query="AMD RX 9070 XT GPU"></div></td></tr>
+        <tr><td>AMD RX 7900 XTX</td><td>24GB GDDR6</td><td class="mono">$899</td><td class="mono">$620–$780</td><td><span class="tier-badge tier-high">High-End</span></td><td><div class="buy-links" data-query="AMD RX 7900 XTX GPU"></div></td></tr>
+        <tr><td>AMD RX 7800 XT</td><td>16GB GDDR6</td><td class="mono">$499</td><td class="mono">$340–$440</td><td><span class="tier-badge tier-mid">Mid-Range</span></td><td><div class="buy-links" data-query="AMD RX 7800 XT GPU"></div></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="parts-category"><div class="parts-cat-title">⚡ Processors (CPU)</div>
+    <div class="parts-table-wrap"><table class="full-table">
+      <thead><tr><th>Model</th><th>Cores</th><th>New Retail</th><th>Used Market</th><th>Socket</th><th>Buy</th></tr></thead>
+      <tbody>
+        <tr><td>Intel Core Ultra 9 285K</td><td>24C/24T</td><td class="mono">$589</td><td class="mono">$450–$530</td><td>LGA1851</td><td><div class="buy-links" data-query="Intel Core Ultra 9 285K CPU"></div></td></tr>
+        <tr><td>Intel Core i9-14900K</td><td>24C/32T</td><td class="mono">$489</td><td class="mono">$280–$360</td><td>LGA1700</td><td><div class="buy-links" data-query="Intel Core i9-14900K CPU"></div></td></tr>
+        <tr><td>Intel Core i7-14700K</td><td>20C/28T</td><td class="mono">$349</td><td class="mono">$220–$290</td><td>LGA1700</td><td><div class="buy-links" data-query="Intel Core i7-14700K CPU"></div></td></tr>
+        <tr><td>AMD Ryzen 9 9950X</td><td>16C/32T</td><td class="mono">$649</td><td class="mono">$500–$600</td><td>AM5</td><td><div class="buy-links" data-query="AMD Ryzen 9 9950X CPU"></div></td></tr>
+        <tr><td>AMD Ryzen 7 9700X</td><td>8C/16T</td><td class="mono">$329</td><td class="mono">$240–$300</td><td>AM5</td><td><div class="buy-links" data-query="AMD Ryzen 7 9700X CPU"></div></td></tr>
+        <tr><td>AMD Ryzen 7 7800X3D</td><td>8C/16T 3D-V</td><td class="mono">$299</td><td class="mono">$240–$280</td><td>AM5</td><td><div class="buy-links" data-query="AMD Ryzen 7 7800X3D CPU"></div></td></tr>
+        <tr><td>AMD Ryzen 5 9600X</td><td>6C/12T</td><td class="mono">$249</td><td class="mono">$175–$225</td><td>AM5</td><td><div class="buy-links" data-query="AMD Ryzen 5 9600X CPU"></div></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="parts-category"><div class="parts-cat-title">🧠 Memory (RAM)</div>
+    <div class="parts-table-wrap"><table class="full-table">
+      <thead><tr><th>Kit Spec</th><th>Speed</th><th>Capacity</th><th>New Price</th><th>Buy</th></tr></thead>
+      <tbody>
+        <tr><td>DDR5 Mainstream</td><td>5600–6000MHz</td><td>32GB (2×16)</td><td class="mono">$85–$120</td><td><div class="buy-links" data-query="DDR5 32GB 6000MHz RAM kit"></div></td></tr>
+        <tr><td>DDR5 Performance</td><td>6400–7200MHz</td><td>32GB (2×16)</td><td class="mono">$120–$180</td><td><div class="buy-links" data-query="DDR5 32GB 7200MHz performance RAM"></div></td></tr>
+        <tr><td>DDR4 Budget</td><td>3200MHz</td><td>16GB (2×8)</td><td class="mono">$30–$45</td><td><div class="buy-links" data-query="DDR4 16GB 3200MHz RAM kit"></div></td></tr>
+        <tr><td>DDR4 Mid</td><td>3600MHz</td><td>32GB (2×16)</td><td class="mono">$55–$80</td><td><div class="buy-links" data-query="DDR4 32GB 3600MHz RAM kit"></div></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="parts-category"><div class="parts-cat-title">💾 Storage (SSD / HDD)</div>
+    <div class="parts-table-wrap"><table class="full-table">
+      <thead><tr><th>Drive</th><th>Interface</th><th>Capacity</th><th>New Price</th><th>Buy</th></tr></thead>
+      <tbody>
+        <tr><td>Samsung 990 Pro</td><td>PCIe 4.0 NVMe</td><td>1TB / 2TB</td><td class="mono">$85 / $155</td><td><div class="buy-links" data-query="Samsung 990 Pro NVMe SSD 1TB"></div></td></tr>
+        <tr><td>Crucial T705</td><td>PCIe 5.0 NVMe</td><td>1TB / 2TB</td><td class="mono">$120 / $200</td><td><div class="buy-links" data-query="Crucial T705 PCIe 5 NVMe SSD"></div></td></tr>
+        <tr><td>Samsung 870 EVO</td><td>SATA SSD</td><td>1TB / 2TB</td><td class="mono">$80 / $140</td><td><div class="buy-links" data-query="Samsung 870 EVO SATA SSD 1TB"></div></td></tr>
+        <tr><td>Seagate Barracuda HDD</td><td>SATA 7200rpm</td><td>2TB / 4TB</td><td class="mono">$45 / $75</td><td><div class="buy-links" data-query="Seagate Barracuda 2TB HDD"></div></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="disclaimer"><strong>Market Note:</strong> GPU prices spike during shortages. RTX 5090/5080 currently experiencing high demand.</div>
+</div>
+
+<!-- ===== CONSOLES ===== -->
+<div class="section" id="sec-consoles">
+  <div class="section-header"><div><div class="section-title consoles">🎮 Gaming Console Repairs</div><div class="section-sub">Parts · Common failures · Flip scores · Buy links</div></div></div>
+  <div class="device-selector" id="console-filter">
+    <button class="device-chip active-console" onclick="filterConsoles('all',this)">All Consoles</button>
+    <button class="device-chip" onclick="filterConsoles('sony',this)">PlayStation</button>
+    <button class="device-chip" onclick="filterConsoles('microsoft',this)">Xbox</button>
+    <button class="device-chip" onclick="filterConsoles('nintendo',this)">Nintendo</button>
+    <button class="device-chip" onclick="filterConsoles('retro',this)">Retro</button>
+  </div>
+  <div class="cards-grid" id="consoles-grid">
+    <div class="card console-card" data-brand="sony">
+      <div class="card-header"><span class="card-title">PlayStation 5 / PS5 Slim</span><span class="card-badge badge-console">Sony</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$499</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$340</span></div><div class="value-item"><span class="value-label">Broken</span><span class="value-price val-dmg">$100</span></div></div></div>
+        <br><table class="price-table">
+          <tr><td>Blu-ray Drive</td><td class="price-col">$45–$90</td><td class="links-col"><div class="buy-links" data-query="PS5 Blu-ray drive replacement"></div></td></tr>
+          <tr><td>HDMI Port</td><td class="price-col">$8–$18</td><td class="links-col"><div class="buy-links" data-query="PS5 HDMI port replacement"></div></td></tr>
+          <tr><td>Power Supply Unit</td><td class="price-col">$35–$65</td><td class="links-col"><div class="buy-links" data-query="PS5 power supply replacement"></div></td></tr>
+          <tr><td>SSD Expansion (1TB)</td><td class="price-col">$80–$130</td><td class="links-col"><div class="buy-links" data-query="PS5 NVMe SSD expansion 1TB"></div></td></tr>
+          <tr><td>DualSense Hall Effect Sticks</td><td class="price-col">$12–$22</td><td class="links-col"><div class="buy-links" data-query="DualSense PS5 hall effect analog sticks"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-b">★ B — Good Profit</span></div>
+      </div>
+    </div>
+    <div class="card console-card" data-brand="sony">
+      <div class="card-header"><span class="card-title">PlayStation 4 / PS4 Pro</span><span class="card-badge badge-console">Sony</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">EOL</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$160</span></div><div class="value-item"><span class="value-label">Broken</span><span class="value-price val-dmg">$40</span></div></div></div>
+        <br><table class="price-table">
+          <tr><td>Hard Drive / SSD Upgrade</td><td class="price-col">$35–$75</td><td class="links-col"><div class="buy-links" data-query="PS4 SSD hard drive upgrade 2.5 inch"></div></td></tr>
+          <tr><td>HDMI Port</td><td class="price-col">$6–$14</td><td class="links-col"><div class="buy-links" data-query="PS4 HDMI port replacement"></div></td></tr>
+          <tr><td>Blu-ray Drive</td><td class="price-col">$20–$45</td><td class="links-col"><div class="buy-links" data-query="PS4 Blu-ray drive replacement"></div></td></tr>
+          <tr><td>Fan + Heatsink</td><td class="price-col">$12–$28</td><td class="links-col"><div class="buy-links" data-query="PS4 cooling fan heatsink replacement"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-a">★ A — High Profit</span></div>
+      </div>
+    </div>
+    <div class="card console-card" data-brand="microsoft">
+      <div class="card-header"><span class="card-title">Xbox Series X / Series S</span><span class="card-badge badge-console">Microsoft</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$499</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$300</span></div><div class="value-item"><span class="value-label">Broken</span><span class="value-price val-dmg">$75</span></div></div></div>
+        <br><table class="price-table">
+          <tr><td>HDMI Port</td><td class="price-col">$8–$18</td><td class="links-col"><div class="buy-links" data-query="Xbox Series X HDMI port replacement"></div></td></tr>
+          <tr><td>Optical Drive</td><td class="price-col">$35–$65</td><td class="links-col"><div class="buy-links" data-query="Xbox Series X optical drive replacement"></div></td></tr>
+          <tr><td>Storage Expansion 1TB</td><td class="price-col">$130</td><td class="links-col"><div class="buy-links" data-query="Xbox Series X Seagate storage expansion 1TB"></div></td></tr>
+          <tr><td>Controller Hall Effect Kit</td><td class="price-col">$12–$22</td><td class="links-col"><div class="buy-links" data-query="Xbox controller hall effect analog sticks"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-b">★ B — Good Profit</span></div>
+      </div>
+    </div>
+    <div class="card console-card" data-brand="nintendo">
+      <div class="card-header"><span class="card-title">Nintendo Switch / OLED / Lite</span><span class="card-badge badge-console">Nintendo</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">New</span><span class="value-price val-new">$350</span></div><div class="value-item"><span class="value-label">Used</span><span class="value-price val-used">$210</span></div><div class="value-item"><span class="value-label">Broken</span><span class="value-price val-dmg">$55</span></div></div></div>
+        <br><table class="price-table">
+          <tr><td>LCD / OLED Display</td><td class="price-col">$45–$95</td><td class="links-col"><div class="buy-links" data-query="Nintendo Switch OLED display replacement"></div></td></tr>
+          <tr><td>Battery (4310mAh)</td><td class="price-col">$12–$24</td><td class="links-col"><div class="buy-links" data-query="Nintendo Switch battery replacement"></div></td></tr>
+          <tr><td>Joy-Con Hall Effect Sticks</td><td class="price-col">$10–$20</td><td class="links-col"><div class="buy-links" data-query="Nintendo Switch Joy-Con hall effect analog sticks"></div></td></tr>
+          <tr><td>USB-C Charging Port</td><td class="price-col">$8–$16</td><td class="links-col"><div class="buy-links" data-query="Nintendo Switch USB-C charging port replacement"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-a">★ A — High Profit</span></div>
+      </div>
+    </div>
+    <div class="card console-card" data-brand="retro">
+      <div class="card-header"><span class="card-title">Game Boy Advance / GBA SP</span><span class="card-badge badge-console">Retro</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">Mint</span><span class="value-price val-new">$180</span></div><div class="value-item"><span class="value-label">Good</span><span class="value-price val-used">$80</span></div><div class="value-item"><span class="value-label">Parts</span><span class="value-price val-dmg">$20</span></div></div></div>
+        <br><table class="price-table">
+          <tr><td>IPS Backlit LCD Mod</td><td class="price-col">$25–$55</td><td class="links-col"><div class="buy-links" data-query="GBA SP IPS backlit LCD mod kit"></div></td></tr>
+          <tr><td>Battery Replacement</td><td class="price-col">$6–$14</td><td class="links-col"><div class="buy-links" data-query="GBA SP battery replacement"></div></td></tr>
+          <tr><td>USB-C Charging Mod</td><td class="price-col">$10–$22</td><td class="links-col"><div class="buy-links" data-query="GBA SP USB-C charging mod"></div></td></tr>
+          <tr><td>Shell / Housing Kit</td><td class="price-col">$8–$25</td><td class="links-col"><div class="buy-links" data-query="GBA SP shell housing replacement kit"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-a">★ A — High Profit</span></div>
+      </div>
+    </div>
+    <div class="card console-card" data-brand="retro">
+      <div class="card-header"><span class="card-title">Nintendo 64 / SNES / NES</span><span class="card-badge badge-console">Retro</span></div>
+      <div class="card-body">
+        <div class="value-card"><div class="value-card-title">Device Market Value (N64)</div><div class="value-grid"><div class="value-item"><span class="value-label">Mint</span><span class="value-price val-new">$120</span></div><div class="value-item"><span class="value-label">Good</span><span class="value-price val-used">$65</span></div><div class="value-item"><span class="value-label">Parts</span><span class="value-price val-dmg">$15</span></div></div></div>
+        <br><table class="price-table">
+          <tr><td>Capacitor Recap Kit (SNES)</td><td class="price-col">$8–$18</td><td class="links-col"><div class="buy-links" data-query="SNES capacitor recap kit"></div></td></tr>
+          <tr><td>72-Pin Connector (NES)</td><td class="price-col">$6–$14</td><td class="links-col"><div class="buy-links" data-query="NES 72 pin connector replacement"></div></td></tr>
+          <tr><td>HDMI Mod (UltraHDMI N64)</td><td class="price-col">$180–$260</td><td class="links-col"><div class="buy-links" data-query="N64 UltraHDMI mod kit"></div></td></tr>
+        </table>
+        <br><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.76rem;color:var(--muted)">Flip Score</span><span class="flip-score flip-b">★ B — Good Profit</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="disclaimer"><strong>Note:</strong> Console parts sourced from iFixit, RetroModding, and eBay OEM lots.</div>
+</div>
+
+<!-- ===== VINTAGE ===== -->
+<div class="section" id="sec-vintage">
+  <div class="section-header"><div><div class="section-title vintage">📻 Vintage & Misc Electronics</div><div class="section-sub">Turntables · Walkmans · VHS · CRTs · Hi-Fi Receivers</div></div></div>
+  <div class="device-selector" id="vintage-filter">
+    <button class="device-chip active-vintage" onclick="filterVintage('all',this)">All Vintage</button>
+    <button class="device-chip" onclick="filterVintage('audio',this)">Turntables & Audio</button>
+    <button class="device-chip" onclick="filterVintage('video',this)">VHS & Video</button>
+    <button class="device-chip" onclick="filterVintage('portable',this)">Portable Players</button>
+  </div>
+  <div class="vintage-grid" id="vintage-grid">
+
+    <div class="vintage-card" data-vcat="audio">
+      <div class="vc-header"><span class="vc-title">🎵 Turntable / Record Player</span><span class="vc-era">1960s–2000s</span></div>
+      <div class="vc-body">
+        <p class="vc-desc">Belt-drive and direct-drive turntables remain highly sought-after. Technics SL-1200 and Dual 1219 command strong collector prices.</p>
+        <div class="value-card"><div class="value-card-title">Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">Entry</span><span class="value-price val-new">$299</span></div><div class="value-item"><span class="value-label">Technics</span><span class="value-price val-used">$400–$900</span></div><div class="value-item"><span class="value-label">Hi-Fi Vintage</span><span class="value-price val-dmg">$150–$600</span></div></div></div>
+        <div class="collectibility"><span class="coll-label">Collectibility</span><div class="coll-bar"><div class="coll-fill" style="width:85%"></div></div><span class="coll-num">85%</span></div>
+        <div class="collectibility"><span class="coll-label">Flip Potential</span><div class="coll-bar"><div class="coll-fill" style="width:80%"></div></div><span class="coll-num">80%</span></div>
+        <div class="ci-title">Common Repairs & Parts</div>
+        <ul class="ci-list">
+          <li><div class="ci-row"><span>Belt replacement</span><span class="ci-fix">$5–$20</span></div><div class="buy-links" data-query="turntable belt replacement kit"></div></li>
+          <li><div class="ci-row"><span>Stylus / cartridge upgrade</span><span class="ci-fix">$20–$180</span></div><div class="buy-links" data-query="turntable stylus cartridge upgrade"></div></li>
+          <li><div class="ci-row"><span>Speed control capacitors</span><span class="ci-fix">$10–$30</span></div><div class="buy-links" data-query="turntable speed control capacitor kit"></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="vintage-card" data-vcat="audio">
+      <div class="vc-header"><span class="vc-title">📻 Vintage Hi-Fi Receiver</span><span class="vc-era">1960s–1980s</span></div>
+      <div class="vc-body">
+        <p class="vc-desc">Marantz, Pioneer, Sansui receivers from the 1970s "silver age" are collectible. Restored Marantz 2270 can sell for $800–$2,500.</p>
+        <div class="value-card"><div class="value-card-title">Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">Entry</span><span class="value-price val-new">$80–$200</span></div><div class="value-item"><span class="value-label">Marantz 22xx</span><span class="value-price val-used">$300–$900</span></div><div class="value-item"><span class="value-label">Flagship</span><span class="value-price val-dmg">$800–$2,500</span></div></div></div>
+        <div class="collectibility"><span class="coll-label">Collectibility</span><div class="coll-bar"><div class="coll-fill" style="width:95%"></div></div><span class="coll-num">95%</span></div>
+        <div class="collectibility"><span class="coll-label">Flip Potential</span><div class="coll-bar"><div class="coll-fill" style="width:88%"></div></div><span class="coll-num">88%</span></div>
+        <div class="ci-title">Common Repairs & Parts</div>
+        <ul class="ci-list">
+          <li><div class="ci-row"><span>Full capacitor recap kit</span><span class="ci-fix">$40–$120</span></div><div class="buy-links" data-query="Marantz receiver capacitor recap kit"></div></li>
+          <li><div class="ci-row"><span>Dial lamp / LED lighting</span><span class="ci-fix">$10–$30</span></div><div class="buy-links" data-query="vintage receiver dial lamp LED replacement"></div></li>
+          <li><div class="ci-row"><span>Power transistors output</span><span class="ci-fix">$20–$60</span></div><div class="buy-links" data-query="audio power transistor output stage replacement"></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="vintage-card" data-vcat="portable">
+      <div class="vc-header"><span class="vc-title">🎧 Sony Walkman (Cassette)</span><span class="vc-era">1979–2010</span></div>
+      <div class="vc-body">
+        <p class="vc-desc">Original Sony Walkmans are highly collectible. The WM-D6C Professional fetches $300–$600 restored.</p>
+        <div class="value-card"><div class="value-card-title">Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">Common</span><span class="value-price val-new">$30–$80</span></div><div class="value-item"><span class="value-label">Hi-Fi</span><span class="value-price val-used">$80–$250</span></div><div class="value-item"><span class="value-label">WM-D6C</span><span class="value-price val-dmg">$300–$600</span></div></div></div>
+        <div class="collectibility"><span class="coll-label">Collectibility</span><div class="coll-bar"><div class="coll-fill" style="width:90%"></div></div><span class="coll-num">90%</span></div>
+        <div class="collectibility"><span class="coll-label">Flip Potential</span><div class="coll-bar"><div class="coll-fill" style="width:82%"></div></div><span class="coll-num">82%</span></div>
+        <div class="ci-title">Common Repairs & Parts</div>
+        <ul class="ci-list">
+          <li><div class="ci-row"><span>Drive belt kit</span><span class="ci-fix">$5–$18</span></div><div class="buy-links" data-query="Sony Walkman drive belt replacement kit"></div></li>
+          <li><div class="ci-row"><span>Pinch roller</span><span class="ci-fix">$8–$20</span></div><div class="buy-links" data-query="Sony Walkman pinch roller replacement"></div></li>
+          <li><div class="ci-row"><span>Headphone jack</span><span class="ci-fix">$4–$10</span></div><div class="buy-links" data-query="Sony Walkman headphone jack replacement"></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="vintage-card" data-vcat="portable">
+      <div class="vc-header"><span class="vc-title">📟 iPod Classic iFlash Mod</span><span class="vc-era">2001–2014</span></div>
+      <div class="vc-body">
+        <p class="vc-desc">iPod Classics with iFlash SSD mods sell for $150–$350 on eBay. One of the best vintage flip opportunities.</p>
+        <div class="value-card"><div class="value-card-title">Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">Classic HDD</span><span class="value-price val-new">$60–$130</span></div><div class="value-item"><span class="value-label">iFlash Mod</span><span class="value-price val-used">$150–$350</span></div><div class="value-item"><span class="value-label">Nano/Mini</span><span class="value-price val-dmg">$30–$80</span></div></div></div>
+        <div class="collectibility"><span class="coll-label">Flip Potential</span><div class="coll-bar"><div class="coll-fill" style="width:85%"></div></div><span class="coll-num">85%</span></div>
+        <div class="ci-title">Common Repairs & Parts</div>
+        <ul class="ci-list">
+          <li><div class="ci-row"><span>iFlash SSD Adapter + SD card</span><span class="ci-fix">$40–$120</span></div><div class="buy-links" data-query="iPod Classic iFlash SSD adapter SD card mod"></div></li>
+          <li><div class="ci-row"><span>Battery (1030mAh premium)</span><span class="ci-fix">$8–$20</span></div><div class="buy-links" data-query="iPod Classic 6th gen battery replacement"></div></li>
+          <li><div class="ci-row"><span>LCD screen replacement</span><span class="ci-fix">$12–$30</span></div><div class="buy-links" data-query="iPod Classic LCD screen replacement"></div></li>
+          <li><div class="ci-row"><span>Click wheel assembly</span><span class="ci-fix">$10–$22</span></div><div class="buy-links" data-query="iPod Classic click wheel replacement"></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="vintage-card" data-vcat="video">
+      <div class="vc-header"><span class="vc-title">📺 CRT Television</span><span class="vc-era">1950s–2000s</span></div>
+      <div class="vc-body">
+        <p class="vc-desc">CRTs highly sought for retro gaming. Sony PVM/BVM professional monitors fetch $300–$1,500+.</p>
+        <div class="value-card"><div class="value-card-title">Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">Consumer</span><span class="value-price val-new">$20–$80</span></div><div class="value-item"><span class="value-label">Trinitron</span><span class="value-price val-used">$80–$250</span></div><div class="value-item"><span class="value-label">PVM/BVM</span><span class="value-price val-dmg">$300–$1,500</span></div></div></div>
+        <div class="collectibility"><span class="coll-label">Collectibility</span><div class="coll-bar"><div class="coll-fill" style="width:88%"></div></div><span class="coll-num">88%</span></div>
+        <div class="ci-title">Common Repairs & Parts</div>
+        <ul class="ci-list">
+          <li><div class="ci-row"><span>Flyback transformer</span><span class="ci-fix">$20–$60</span></div><div class="buy-links" data-query="CRT TV flyback transformer replacement"></div></li>
+          <li><div class="ci-row"><span>Capacitor recap HOT board</span><span class="ci-fix">$15–$45</span></div><div class="buy-links" data-query="CRT TV capacitor recap horizontal output board"></div></li>
+          <li><div class="ci-row"><span>SCART / RGB mod</span><span class="ci-fix">$20–$55</span></div><div class="buy-links" data-query="CRT TV SCART RGB mod kit"></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="vintage-card" data-vcat="video">
+      <div class="vc-header"><span class="vc-title">📹 VHS / Betamax Player</span><span class="vc-era">1975–2006</span></div>
+      <div class="vc-body">
+        <p class="vc-desc">VHS players needed for digitizing family tapes. S-VHS decks command $200–$500+ for video archivists.</p>
+        <div class="value-card"><div class="value-card-title">Market Value</div><div class="value-grid"><div class="value-item"><span class="value-label">Basic VCR</span><span class="value-price val-new">$20–$60</span></div><div class="value-item"><span class="value-label">HiFi VCR</span><span class="value-price val-used">$50–$120</span></div><div class="value-item"><span class="value-label">S-VHS Pro</span><span class="value-price val-dmg">$200–$500</span></div></div></div>
+        <div class="collectibility"><span class="coll-label">Flip Potential</span><div class="coll-bar"><div class="coll-fill" style="width:50%"></div></div><span class="coll-num">50%</span></div>
+        <div class="ci-title">Common Repairs & Parts</div>
+        <ul class="ci-list">
+          <li><div class="ci-row"><span>Loading belt / idler tire</span><span class="ci-fix">$8–$20</span></div><div class="buy-links" data-query="VHS VCR loading belt idler tire kit"></div></li>
+          <li><div class="ci-row"><span>Video head cleaning</span><span class="ci-fix">$15–$60</span></div><div class="buy-links" data-query="VCR video head cleaning replacement"></div></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+  <div class="disclaimer"><strong>Vintage Note:</strong> eBay completed listings are the most reliable pricing reference. Capacitor replacement is almost always required on units older than 20 years.</div>
+</div>
+
+<!-- ===== PARTS FINDER ===== -->
+<div class="section" id="sec-finder">
+  <div class="section-header"><div><div class="section-title finder">🔍 Parts Compatibility Finder</div><div class="section-sub">Enter your device model → get compatible parts + buy links</div></div></div>
+
+  <div class="finder-hero">
+    <div class="finder-hero-title">Find Compatible Parts Instantly</div>
+    <p class="finder-hero-sub">Type any device model below. The finder checks our built-in database first — if your model isn't found, the AI kicks in automatically to generate a custom parts list with buy links.</p>
+    <div class="finder-search-wrap">
+      <input class="finder-input" id="finder-search" placeholder="e.g. iPhone 14 Pro, PS5, RTX 4090, MacBook Air M2, Nintendo Switch OLED..." onkeydown="if(event.key==='Enter')runFinder()">
+      <button class="finder-btn" id="finder-btn" onclick="runFinder()">Find Parts →</button>
+    </div>
+    <div class="finder-suggestions">
+      <span style="font-size:0.72rem;color:var(--muted);font-family:'Space Mono',monospace;align-self:center">Try:</span>
+      <button class="finder-sug" onclick="quickFind('iPhone 15 Pro Max')">iPhone 15 Pro Max</button>
+      <button class="finder-sug" onclick="quickFind('Samsung Galaxy S24 Ultra')">Galaxy S24 Ultra</button>
+      <button class="finder-sug" onclick="quickFind('PS5 Slim')">PS5 Slim</button>
+      <button class="finder-sug" onclick="quickFind('Nintendo Switch OLED')">Switch OLED</button>
+      <button class="finder-sug" onclick="quickFind('MacBook Air M3')">MacBook Air M3</button>
+      <button class="finder-sug" onclick="quickFind('Xbox Series X')">Xbox Series X</button>
+      <button class="finder-sug" onclick="quickFind('RTX 4090')">RTX 4090</button>
+      <button class="finder-sug" onclick="quickFind('GBA SP')">GBA SP</button>
+      <button class="finder-sug" onclick="quickFind('Dell XPS 15 9530')">Dell XPS 15</button>
+      <button class="finder-sug" onclick="quickFind('Google Pixel 8 Pro')">Pixel 8 Pro</button>
+    </div>
+  </div>
+
+  <div class="finder-results" id="finder-results"></div>
+</div>
+
+<!-- ===== TOOLS ===== -->
+<div class="section" id="sec-tools">
+  <div class="section-header"><div><div class="section-title" style="color:var(--accent)">🔧 Repair Tools & Accessories</div><div class="section-sub">Essential gear — with buy links</div></div></div>
+  <div style="font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:0.85rem;letter-spacing:0.06em;">📱 Phone Repair Tools</div>
+  <div class="tools-grid" style="margin-bottom:2rem">
+    <div class="tool-card"><div class="tool-icon">🔬</div><div class="tool-name">Pentalobe Driver Set</div><div class="tool-price">$6–$18</div><div class="tool-desc">Required for iPhone disassembly. P2 for older iPhones, P5 for recent models.</div><br><div class="buy-links" data-query="iPhone pentalobe screwdriver set P2 P5"></div></div>
+    <div class="tool-card"><div class="tool-icon">🪛</div><div class="tool-name">Tri-Point Y000 Driver</div><div class="tool-price">$5–$14</div><div class="tool-desc">Essential for battery connector screws on iPhones 7+.</div><br><div class="buy-links" data-query="Y000 tri-point screwdriver iPhone repair"></div></div>
+    <div class="tool-card"><div class="tool-icon">🎗️</div><div class="tool-name">iSclack Screen Opener</div><div class="tool-price">$18–$35</div><div class="tool-desc">Best tool for separating screen assemblies without cracking.</div><br><div class="buy-links" data-query="iSclack screen opening tool iPhone"></div></div>
+    <div class="tool-card"><div class="tool-icon">🔥</div><div class="tool-name">iOpener / Heat Gun</div><div class="tool-price">$8–$45</div><div class="tool-desc">Softens adhesive for battery and screen removal.</div><br><div class="buy-links" data-query="iOpener heat gun phone repair adhesive"></div></div>
+    <div class="tool-card"><div class="tool-icon">🧲</div><div class="tool-name">Magnetic Parts Tray</div><div class="tool-price">$8–$20</div><div class="tool-desc">Keep track of tiny screws during iPhone teardowns.</div><br><div class="buy-links" data-query="magnetic parts tray phone repair screws"></div></div>
+    <div class="tool-card"><div class="tool-icon">🩹</div><div class="tool-name">B-7000 Adhesive</div><div class="tool-price">$4–$10</div><div class="tool-desc">Flexible adhesive for resealing screens and back glass.</div><br><div class="buy-links" data-query="B-7000 flexible adhesive phone screen repair"></div></div>
+  </div>
+  <div style="font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:0.85rem;letter-spacing:0.06em;">🎯 Soldering & Vintage Tools</div>
+  <div class="tools-grid" style="margin-bottom:2rem">
+    <div class="tool-card"><div class="tool-icon">🎯</div><div class="tool-name">Soldering Iron (60W)</div><div class="tool-price">$25–$90</div><div class="tool-desc">Hakko FX-888D or Pinecil V2 for HDMI ports, caps, and vintage boards.</div><br><div class="buy-links" data-query="Pinecil V2 soldering iron 60W electronics"></div></div>
+    <div class="tool-card"><div class="tool-icon">💡</div><div class="tool-name">ESR Capacitor Tester</div><div class="tool-price">$15–$45</div><div class="tool-desc">Test capacitors in-circuit on vintage boards.</div><br><div class="buy-links" data-query="ESR capacitor tester meter electronics repair"></div></div>
+    <div class="tool-card"><div class="tool-icon">🧪</div><div class="tool-name">Deoxit D5 Contact Cleaner</div><div class="tool-price">$12–$20</div><div class="tool-desc">Gold standard for cleaning potentiometers, switches, and contacts.</div><br><div class="buy-links" data-query="Deoxit D5 contact cleaner spray"></div></div>
+    <div class="tool-card"><div class="tool-icon">🔌</div><div class="tool-name">Flux Pen + Solder Wick</div><div class="tool-price">$8–$18</div><div class="tool-desc">Essential for HDMI port rework and SMD components.</div><br><div class="buy-links" data-query="flux pen solder wick desoldering braid kit"></div></div>
+    <div class="tool-card"><div class="tool-icon">🔩</div><div class="tool-name">Security Bit Set (Gamebit)</div><div class="tool-price">$10–$22</div><div class="tool-desc">3.8mm + 4.5mm Gamebit for SNES, N64, cartridges.</div><br><div class="buy-links" data-query="Gamebit 3.8mm 4.5mm security screwdriver set Nintendo"></div></div>
+    <div class="tool-card"><div class="tool-icon">🧴</div><div class="tool-name">Arctic MX-4 Thermal Paste</div><div class="tool-price">$8–$15</div><div class="tool-desc">Replace thermal paste to dramatically improve CPU temps.</div><br><div class="buy-links" data-query="Arctic MX-4 thermal paste CPU laptop"></div></div>
+  </div>
+  <div class="disclaimer"><strong>Pro Tip:</strong> iFixit Pro Tech toolkit ($69) covers 95% of phone/laptop repairs. The Pinecil V2 ($28) is exceptional value for soldering work.</div>
+</div>
+
+<!-- ===== PROFIT CALCULATOR ===== -->
+<div class="section" id="sec-profit">
+  <div class="section-header"><div><div class="section-title profit">💰 Profit Calculator</div><div class="section-sub">Calculate flip margins · Part costs · Platform fees</div></div></div>
+  <div class="calc-grid">
+    <div class="calc-panel">
+      <div class="calc-title">📱 Device Flip Calculator</div>
+      <div class="form-group"><label class="form-label">Device Type</label>
+        <select class="form-input form-select" id="calc-device">
+          <option value="">Select a device...</option>
+          <optgroup label="📱 Phones">
+            <option value="iphone15pm" data-buy="280" data-sell="870" data-parts="220">iPhone 15 Pro Max (broken screen)</option>
+            <option value="iphone14" data-buy="120" data-sell="470" data-parts="130">iPhone 14 (broken screen)</option>
+            <option value="iphone13" data-buy="80" data-sell="360" data-parts="100">iPhone 13 (broken screen)</option>
+            <option value="s24u" data-buy="250" data-sell="920" data-parts="260">Samsung S24 Ultra</option>
+          </optgroup>
+          <optgroup label="🎮 Consoles">
+            <option value="ps5" data-buy="100" data-sell="390" data-parts="90">PS5 (HDMI + fan repair)</option>
+            <option value="ps4" data-buy="40" data-sell="195" data-parts="65">PS4 (HDD + clean)</option>
+            <option value="switch" data-buy="55" data-sell="230" data-parts="60">Nintendo Switch (screen + battery)</option>
+            <option value="gba" data-buy="20" data-sell="160" data-parts="55">GBA SP (IPS mod)</option>
+          </optgroup>
+          <optgroup label="📻 Vintage">
+            <option value="ipodclassic" data-buy="30" data-sell="280" data-parts="100">iPod Classic (iFlash mod)</option>
+            <option value="walkman" data-buy="25" data-sell="150" data-parts="25">Sony Walkman (belt + clean)</option>
+            <option value="marantz" data-buy="80" data-sell="480" data-parts="120">Marantz 22xx Receiver (recap)</option>
+          </optgroup>
+          <optgroup label="💻 Laptops">
+            <option value="mbp14" data-buy="550" data-sell="1600" data-parts="500">MacBook Pro M3 (damaged screen)</option>
+            <option value="xps15" data-buy="220" data-sell="850" data-parts="300">Dell XPS 15 (screen + battery)</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Purchase Price ($)</label><input type="number" class="form-input" id="calc-buy" placeholder="0.00" min="0"></div>
+      <div class="form-group"><label class="form-label">Total Parts Cost ($)</label><input type="number" class="form-input" id="calc-parts" placeholder="0.00" min="0"></div>
+      <div class="form-group"><label class="form-label">Expected Sell Price ($)</label><input type="number" class="form-input" id="calc-sell" placeholder="0.00" min="0"></div>
+      <div class="form-group"><label class="form-label">Selling Platform</label>
+        <select class="form-input form-select" id="calc-platform">
+          <option value="0.13">eBay (13% fee)</option>
+          <option value="0.05">Facebook Marketplace (5%)</option>
+          <option value="0.03">Craigslist / Local (3%)</option>
+          <option value="0.085">Swappa (8.5%)</option>
+          <option value="0.06">OfferUp (6%)</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Labor Time (hours)</label><input type="number" class="form-input" id="calc-labor" value="1.5" min="0" step="0.5"></div>
+      <div class="form-group"><label class="form-label">Your Hourly Rate ($)</label><input type="number" class="form-input" id="calc-rate" value="25" min="0"></div>
+      <button class="calc-btn" onclick="calculateProfit()">→ Calculate Profit</button>
+      <div class="result-panel" id="calc-result">
+        <div class="result-label">Net Profit</div>
+        <div class="result-big" id="result-profit">$0</div>
+        <div class="result-label" id="result-grade"></div>
+        <div class="result-breakdown">
+          <div class="result-row"><span class="label">Purchase Price</span><span class="val" id="r-buy">—</span></div>
+          <div class="result-row"><span class="label">Parts Cost</span><span class="val" id="r-parts">—</span></div>
+          <div class="result-row"><span class="label">Platform Fee</span><span class="val" id="r-fee">—</span></div>
+          <div class="result-row"><span class="label">Labor Cost</span><span class="val" id="r-labor">—</span></div>
+          <div class="result-row"><span class="label">Total Invested</span><span class="val" id="r-total">—</span></div>
+          <div class="result-row"><span class="label">Sell Price</span><span class="val" id="r-sell">—</span></div>
+          <div class="result-row"><span class="label">ROI %</span><span class="val" id="r-roi">—</span></div>
+        </div>
+        <div class="rec-box" id="r-rec"></div>
+      </div>
+    </div>
+    <div>
+      <div class="calc-panel" style="margin-bottom:1.5rem">
+        <div class="calc-title">📊 Best Devices to Flip</div>
+        <table class="price-table">
+          <thead><tr style="border-bottom:1px solid var(--border)"><th style="padding:0.4rem 0;font-size:0.7rem;color:var(--muted);text-align:left;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase">Device</th><th style="padding:0.4rem 0;font-size:0.7rem;color:var(--muted);text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase">Avg Margin</th><th style="text-align:right;padding:0.4rem 0;font-size:0.7rem;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase">Score</th></tr></thead>
+          <tbody>
+            <tr><td style="font-size:0.83rem">iPhone 15 Pro Max</td><td class="price-col" style="color:var(--profit-good)">$320–$420</td><td style="text-align:right"><span class="flip-score flip-a">A+</span></td></tr>
+            <tr><td style="font-size:0.83rem">Marantz 22xx Receiver</td><td class="price-col" style="color:var(--profit-good)">$200–$380</td><td style="text-align:right"><span class="flip-score flip-a">A</span></td></tr>
+            <tr><td style="font-size:0.83rem">iPod Classic (iFlash)</td><td class="price-col" style="color:var(--profit-good)">$120–$180</td><td style="text-align:right"><span class="flip-score flip-a">A</span></td></tr>
+            <tr><td style="font-size:0.83rem">GBA SP (IPS mod)</td><td class="price-col" style="color:var(--profit-mid)">$80–$130</td><td style="text-align:right"><span class="flip-score flip-b">B+</span></td></tr>
+            <tr><td style="font-size:0.83rem">Nintendo Switch</td><td class="price-col" style="color:var(--profit-mid)">$110–$160</td><td style="text-align:right"><span class="flip-score flip-b">B</span></td></tr>
+            <tr><td style="font-size:0.83rem">PS4 Pro</td><td class="price-col" style="color:var(--profit-mid)">$90–$140</td><td style="text-align:right"><span class="flip-score flip-b">B</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="calc-panel">
+        <div class="calc-title">💡 Flip Tips</div>
+        <div style="display:flex;flex-direction:column;gap:0.65rem">
+          <div style="background:var(--surface2);border-radius:6px;padding:0.7rem;font-size:0.82rem;line-height:1.5;border-left:3px solid var(--accent)"><strong style="color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em">Buy Right</strong><br><span style="color:var(--muted)">Target cracked-screen iPhones in good condition. For consoles, focus on HDMI damage or overheating, not motherboard failures.</span></div>
+          <div style="background:var(--surface2);border-radius:6px;padding:0.7rem;font-size:0.82rem;line-height:1.5;border-left:3px solid var(--vintage-color)"><strong style="color:var(--vintage-color);font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em">Vintage Gold</strong><br><span style="color:var(--muted)">Marantz receivers and Sony Walkmans have the best vintage ROI. Use the Parts Finder for exact cap kits.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AI REPAIR ===== -->
+<div class="section" id="sec-ai">
+  <div class="section-header"><div><div class="section-title ai-repair">🤖 AI Repair Assistant</div><div class="section-sub">Troubleshoot any device · Get repair guides · Direct part links</div></div></div>
+  <div class="ai-hero">
+    <div class="ai-hero-title">Powered by Claude AI</div>
+    <p class="ai-hero-sub">Describe your device issue and get step-by-step troubleshooting, diagnosis tips, and direct links to repair guides and parts.</p>
+  </div>
+  <div class="ai-chat-wrap">
+    <div class="ai-panel">
+      <div class="ai-panel-header">
+        <div class="ai-status-dot"></div>
+        <div class="ai-panel-title">WeRepairHubAI</div>
+        <span style="font-family:'Space Mono',monospace;font-size:0.62rem;color:var(--muted);margin-left:auto">claude-sonnet-4-6</span>
+      </div>
+      <div class="quick-prompts">
+        <div class="qp-label">Quick Questions</div>
+        <div class="qp-grid">
+          <button class="qp-btn" onclick="sendQuick('My iPhone screen is cracked and unresponsive. What are my repair options and where can I buy parts?')">📱 iPhone screen cracked</button>
+          <button class="qp-btn" onclick="sendQuick('My PS5 shows black screen, no HDMI output. How do I diagnose and fix this?')">🎮 PS5 no HDMI</button>
+          <button class="qp-btn" onclick="sendQuick('My Nintendo Switch Joy-Con drifts. What causes this and how can I fix it?')">🕹️ Joy-Con drift</button>
+          <button class="qp-btn" onclick="sendQuick('My vintage Marantz receiver has crackling on one channel. How do I fix it?')">📻 Marantz crackling</button>
+          <button class="qp-btn" onclick="sendQuick('My laptop battery barely lasts 1 hour. How do I replace it?')">💻 Battery dying</button>
+          <button class="qp-btn" onclick="sendQuick('My desktop PC won\'t POST. Fans spin but no display. How do I troubleshoot?')">🖥️ PC won\'t POST</button>
+        </div>
+      </div>
+      <div class="ai-messages" id="ai-messages">
+        <div class="ai-msg bot">
+          <div class="ai-label">WeRepairHubAI</div>
+          <div class="ai-bubble">👋 Hey! I'm your AI repair assistant — powered by Claude. Describe your device issue and I'll give you a full diagnosis, step-by-step fix guide, parts list with costs, and links to buy everything you need.</div>
+        </div>
+      </div>
+      <div class="ai-input-area">
+        <textarea class="ai-input" id="ai-input" placeholder="Describe your device issue..." onkeydown="handleKey(event)"></textarea>
+        <button class="ai-send" id="ai-send-btn" onclick="sendMessage()">Send →</button>
+      </div>
+    </div>
+    <div class="repair-links-panel">
+      <div class="rlp-header"><div class="rlp-title">🔗 Repair Resources</div><div class="rlp-sub">Top guides & parts sources</div></div>
+      <div class="repair-links">
+        <a class="repair-link-item" href="https://www.ifixit.com" target="_blank"><div class="rli-site">iFixit.com</div><div class="rli-title">iFixit Repair Guides</div><div class="rli-desc">World's largest free repair guide library with step-by-step photos.</div></a>
+        <a class="repair-link-item" href="https://www.mobilesentrix.com" target="_blank"><div class="rli-site">MobileSentrix.com</div><div class="rli-title">Mobile Sentrix Wholesale</div><div class="rli-desc">Best wholesale pricing for phone screens and batteries.</div></a>
+        <a class="repair-link-item" href="https://www.retromodding.com" target="_blank"><div class="rli-site">RetroModding.com</div><div class="rli-title">RetroModding</div><div class="rli-desc">IPS screen kits and mod hardware for GBA, GBC, Game Boy.</div></a>
+        <a class="repair-link-item" href="https://console5.com" target="_blank"><div class="rli-site">Console5.com</div><div class="rli-title">Console5 Parts</div><div class="rli-desc">Capacitor kits, belts, and repair parts for vintage consoles and VCRs.</div></a>
+        <a class="repair-link-item" href="https://www.youtube.com/@Tronicsfix" target="_blank"><div class="rli-site">YouTube</div><div class="rli-title">TronicsFix</div><div class="rli-desc">Console repair videos — PS5, PS4, Xbox, Switch board-level repair.</div></a>
+        <a class="repair-link-item" href="https://vinylengine.com" target="_blank"><div class="rli-site">VinylEngine.com</div><div class="rli-title">VinylEngine</div><div class="rli-desc">Free service manuals and turntable database for vintage repair.</div></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOCAL ===== -->
+<div class="section" id="sec-local">
+  <div class="section-header"><div><div class="section-title local">📍 Find a Local Tech</div><div class="section-sub">Coming soon — Connect with repair shops & freelancers near you</div></div></div>
+  <div class="local-coming">
+    <div style="font-size:4rem;margin-bottom:1rem">🔧</div>
+    <div class="coming-title">Local Repair Network</div>
+    <p class="coming-sub">Building a nationwide directory of vetted repair shops and independent technicians. Get quotes, check reviews, and book repairs.</p>
+    <div style="text-align:center;margin-bottom:2rem">
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem">Get notified when the Local Repair Network launches:</p>
+      <div class="notify-form"><input class="notify-input" type="email" placeholder="your@email.com" id="notify-email"><button class="notify-btn" onclick="handleNotify()">Notify Me</button></div>
+      <p id="notify-msg" style="font-size:0.8rem;color:var(--ai-color);margin-top:0.75rem;display:none">✓ You're on the list!</p>
+    </div>
+  </div>
+  <div class="coming-features">
+    <div class="cf-card"><div style="font-size:1.5rem;margin-bottom:0.5rem">🗺️</div><div class="cf-title">Map-Based Search</div><div class="cf-desc">Find repair shops and freelance techs within your ZIP code.</div></div>
+    <div class="cf-card"><div style="font-size:1.5rem;margin-bottom:0.5rem">⭐</div><div class="cf-title">Verified Reviews</div><div class="cf-desc">Real customer reviews and background-checked shop badges.</div></div>
+    <div class="cf-card"><div style="font-size:1.5rem;margin-bottom:0.5rem">💬</div><div class="cf-title">Instant Quotes</div><div class="cf-desc">Submit your issue and get quotes from local techs within minutes.</div></div>
+    <div class="cf-card"><div style="font-size:1.5rem;margin-bottom:0.5rem">🧑‍🔧</div><div class="cf-title">Freelancer Profiles</div><div class="cf-desc">Independent techs can list skills, pricing, and availability.</div></div>
+  </div>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+// ── AFFILIATE IDs ──
+let AFF = { ebay:'YOUR_EBAY_CAMPAIGN_ID', amazon:'yourname-20', ifixit:'YOUR_IFIXIT_REF', ali:'YOUR_ALI_APPKEY' };
+
+function saveAffIds() {
+  const e=document.getElementById('aff-ebay').value.trim();
+  const a=document.getElementById('aff-amazon').value.trim();
+  const i=document.getElementById('aff-ifixit').value.trim();
+  const al=document.getElementById('aff-ali').value.trim();
+  if(e) AFF.ebay=e;
+  if(a) AFF.amazon=a;
+  if(i) AFF.ifixit=i;
+  if(al) AFF.ali=al;
+  renderAllBuyLinks();
+  const s=document.getElementById('aff-status');
+  s.style.display='inline';
+  setTimeout(()=>s.style.display='none',2500);
+}
+
+function makeLinks(query) {
+  const q=encodeURIComponent(query);
+  return [
+    {cls:'buy-ebay',  label:'eBay',    href:`https://www.ebay.com/sch/i.html?_nkw=${q}&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${AFF.ebay}&toolid=10001&mkevt=1`},
+    {cls:'buy-amazon',label:'Amazon',  href:`https://www.amazon.com/s?k=${q}&tag=${AFF.amazon}`},
+    {cls:'buy-ifixit', label:'iFixit',  href:`https://www.ifixit.com/Parts?query=${q}&ref=${AFF.ifixit}`},
+    {cls:'buy-ali',   label:'AliExpress', href:`https://www.aliexpress.com/wholesale?SearchText=${q}&aff_fcid=${AFF.ali}`},
+  ];
+}
+
+function renderAllBuyLinks() {
+  document.querySelectorAll('.buy-links[data-query]').forEach(el => {
+    const q = el.dataset.query;
+    el.innerHTML = makeLinks(q).map(l=>`<a class="buy-btn ${l.cls}" href="${l.href}" target="_blank" rel="noopener">${l.label}</a>`).join('');
+  });
+}
+
+window.addEventListener('DOMContentLoaded', renderAllBuyLinks);
+
+// ── NAV ──
+function showSection(cat, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+cat).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+// ── FILTERS ──
+function filterPhones(brand,btn){
+  document.querySelectorAll('#phone-filter .device-chip').forEach(c=>c.className='device-chip');
+  btn.className='device-chip active-phone';
+  document.querySelectorAll('.phone-card').forEach(c=>c.style.display=(brand==='all'||c.dataset.brand===brand)?'':'none');
+}
+function filterConsoles(brand,btn){
+  document.querySelectorAll('#console-filter .device-chip').forEach(c=>c.className='device-chip');
+  btn.className='device-chip active-console';
+  document.querySelectorAll('.console-card').forEach(c=>c.style.display=(brand==='all'||c.dataset.brand===brand)?'':'none');
+}
+function filterVintage(vcat,btn){
+  document.querySelectorAll('#vintage-filter .device-chip').forEach(c=>c.className='device-chip');
+  btn.className='device-chip active-vintage';
+  document.querySelectorAll('.vintage-card').forEach(c=>c.style.display=(vcat==='all'||c.dataset.vcat===vcat)?'':'none');
+}
+
+// ── PROFIT CALC ──
+document.getElementById('calc-device').addEventListener('change',function(){
+  const o=this.options[this.selectedIndex];
+  if(o.dataset.buy){
+    document.getElementById('calc-buy').value=o.dataset.buy;
+    document.getElementById('calc-parts').value=o.dataset.parts;
+    document.getElementById('calc-sell').value=o.dataset.sell;
+  }
+});
+function calculateProfit(){
+  const buy=parseFloat(document.getElementById('calc-buy').value)||0;
+  const parts=parseFloat(document.getElementById('calc-parts').value)||0;
+  const sell=parseFloat(document.getElementById('calc-sell').value)||0;
+  const feeRate=parseFloat(document.getElementById('calc-platform').value)||0;
+  const labor=parseFloat(document.getElementById('calc-labor').value)||0;
+  const rate=parseFloat(document.getElementById('calc-rate').value)||0;
+  const fee=sell*feeRate, lc=labor*rate, total=buy+parts+fee+lc;
+  const profit=sell-total, roi=total>0?((profit/total)*100).toFixed(1):0;
+  const pe=document.getElementById('result-profit');
+  pe.textContent=(profit>=0?'+':'')+'$'+profit.toFixed(2);
+  pe.style.color=profit>100?'var(--profit-good)':profit>0?'var(--profit-mid)':'var(--profit-low)';
+  let g='',r='';
+  if(profit>200){g='★ Excellent Flip';r='High-value flip. Buy with confidence if device condition checks out.';}
+  else if(profit>100){g='★ Good Flip';r='Solid margin. Optimize by sourcing parts wholesale.';}
+  else if(profit>40){g='⚡ Marginal';r='Thin margin. Reduce parts cost or increase sell price.';}
+  else{g='⚠️ Not Worth It';r='Negotiate a lower purchase price.';}
+  document.getElementById('result-grade').textContent=g;
+  document.getElementById('result-grade').style.color=profit>100?'var(--profit-good)':profit>40?'var(--profit-mid)':'var(--profit-low)';
+  document.getElementById('r-buy').textContent='-$'+buy.toFixed(2);
+  document.getElementById('r-parts').textContent='-$'+parts.toFixed(2);
+  document.getElementById('r-fee').textContent='-$'+fee.toFixed(2);
+  document.getElementById('r-labor').textContent='-$'+lc.toFixed(2);
+  document.getElementById('r-total').textContent='$'+total.toFixed(2);
+  document.getElementById('r-sell').textContent='+$'+sell.toFixed(2);
+  document.getElementById('r-roi').textContent=roi+'%';
+  document.getElementById('r-rec').textContent=r;
+  document.getElementById('calc-result').classList.add('show');
+}
+
+// ── NOTIFY ──
+function handleNotify(){
+  const e=document.getElementById('notify-email').value;
+  if(e&&e.includes('@')){document.getElementById('notify-msg').style.display='block';document.getElementById('notify-email').value='';}
+}
+
+// ── PARTS FINDER DATABASE ──
+const PARTS_DB = {
+  'iphone 15 pro max':{label:'iPhone 15 Pro Max',parts:[
+    {n:'OLED Screen Assembly',p:'$180–$260',q:'iPhone 15 Pro Max OLED screen assembly replacement'},
+    {n:'Battery (3650mAh)',p:'$18–$35',q:'iPhone 15 Pro Max battery replacement'},
+    {n:'Rear Triple Camera Module',p:'$90–$150',q:'iPhone 15 Pro Max rear camera module'},
+    {n:'USB-C Charging Port Board',p:'$12–$22',q:'iPhone 15 Pro Max USB-C charging port'},
+    {n:'Back Glass Panel (titanium frame)',p:'$25–$50',q:'iPhone 15 Pro Max back glass titanium'},
+    {n:'Frame / Chassis',p:'$45–$75',q:'iPhone 15 Pro Max chassis frame replacement'},
+    {n:'Earpiece Speaker',p:'$10–$20',q:'iPhone 15 Pro Max earpiece speaker replacement'},
+  ]},
+  'iphone 14 pro':{label:'iPhone 14 Pro',parts:[
+    {n:'Super Retina XDR OLED Display',p:'$120–$200',q:'iPhone 14 Pro OLED screen assembly'},
+    {n:'Battery (3200mAh)',p:'$14–$25',q:'iPhone 14 Pro battery replacement'},
+    {n:'48MP Rear Camera Module',p:'$70–$120',q:'iPhone 14 Pro rear camera module'},
+    {n:'Lightning / USB-C Charging Port',p:'$10–$18',q:'iPhone 14 Pro charging port replacement'},
+    {n:'Back Glass',p:'$15–$30',q:'iPhone 14 Pro back glass replacement'},
+  ]},
+  'iphone 14':{label:'iPhone 14',parts:[
+    {n:'OLED Screen Assembly',p:'$80–$140',q:'iPhone 14 OLED screen assembly replacement'},
+    {n:'Battery (3279mAh)',p:'$12–$22',q:'iPhone 14 battery replacement'},
+    {n:'Rear Dual Camera Module',p:'$55–$95',q:'iPhone 14 rear camera module replacement'},
+    {n:'Charging Port Board',p:'$10–$18',q:'iPhone 14 charging port lightning replacement'},
+    {n:'Frame / Chassis',p:'$35–$60',q:'iPhone 14 chassis frame replacement'},
+  ]},
+  'iphone 13':{label:'iPhone 13',parts:[
+    {n:'OLED Screen Assembly',p:'$55–$100',q:'iPhone 13 OLED screen assembly replacement'},
+    {n:'Battery (3227mAh)',p:'$10–$20',q:'iPhone 13 battery replacement'},
+    {n:'Rear Dual Camera Module',p:'$40–$80',q:'iPhone 13 rear camera module replacement'},
+    {n:'Back Glass Panel',p:'$12–$28',q:'iPhone 13 back glass replacement'},
+  ]},
+  'samsung galaxy s24 ultra':{label:'Samsung Galaxy S24 Ultra',parts:[
+    {n:'Dynamic AMOLED 2X Display',p:'$220–$320',q:'Samsung Galaxy S24 Ultra AMOLED screen replacement'},
+    {n:'Battery (5000mAh)',p:'$22–$40',q:'Samsung S24 Ultra battery replacement'},
+    {n:'Rear Camera Array (200MP)',p:'$110–$180',q:'Samsung S24 Ultra rear camera module'},
+    {n:'S-Pen + Silo Assembly',p:'$18–$35',q:'Samsung S24 Ultra S-Pen replacement'},
+    {n:'Charging Port (USB-C)',p:'$12–$22',q:'Samsung S24 Ultra USB-C charging port'},
+  ]},
+  'ps5':{label:'PlayStation 5',parts:[
+    {n:'Blu-ray Drive Assembly',p:'$45–$90',q:'PS5 Blu-ray drive replacement'},
+    {n:'HDMI Port (Type A)',p:'$8–$18',q:'PS5 HDMI 2.1 port replacement'},
+    {n:'Power Supply Unit (ADP-400DR)',p:'$35–$65',q:'PS5 power supply replacement ADP-400DR'},
+    {n:'Cooling Fan',p:'$18–$35',q:'PS5 cooling fan replacement'},
+    {n:'NVMe SSD Expansion Slot 1TB',p:'$80–$130',q:'PS5 NVMe SSD expansion 1TB PCIe 4'},
+    {n:'DualSense Hall Effect Analog Sticks',p:'$12–$22',q:'DualSense PS5 hall effect analog stick replacement'},
+    {n:'CMOS Battery',p:'$4–$8',q:'PS5 CMOS battery replacement'},
+  ]},
+  'ps5 slim':{label:'PlayStation 5 Slim',parts:[
+    {n:'Blu-ray Drive Assembly (slim)',p:'$50–$95',q:'PS5 Slim Blu-ray drive replacement'},
+    {n:'HDMI Port',p:'$8–$18',q:'PS5 Slim HDMI port replacement'},
+    {n:'Power Supply (ADP-300FR)',p:'$35–$60',q:'PS5 Slim power supply ADP-300FR'},
+    {n:'NVMe SSD 1TB Expansion',p:'$80–$130',q:'PS5 NVMe SSD 1TB PCIe 4 expansion'},
+    {n:'DualSense Hall Effect Sticks',p:'$12–$22',q:'DualSense hall effect analog stick repair kit'},
+  ]},
+  'ps4':{label:'PlayStation 4',parts:[
+    {n:'HDD / SSD Upgrade (2.5")',p:'$35–$75',q:'PS4 2.5 inch SSD hard drive upgrade'},
+    {n:'HDMI Port',p:'$6–$14',q:'PS4 HDMI port replacement'},
+    {n:'Blu-ray Drive',p:'$20–$45',q:'PS4 Blu-ray drive replacement'},
+    {n:'Power Supply Board (ADP-240CR)',p:'$18–$40',q:'PS4 power supply ADP-240CR replacement'},
+    {n:'Cooling Fan + Heatsink',p:'$12–$28',q:'PS4 cooling fan heatsink replacement'},
+    {n:'DualShock 4 Analog Sticks',p:'$6–$12',q:'DualShock 4 analog stick replacement thumbstick'},
+  ]},
+  'nintendo switch oled':{label:'Nintendo Switch OLED',parts:[
+    {n:'7" OLED Display Assembly',p:'$65–$110',q:'Nintendo Switch OLED 7 inch display replacement'},
+    {n:'Battery (4310mAh)',p:'$14–$24',q:'Nintendo Switch OLED battery replacement'},
+    {n:'Joy-Con Hall Effect Analog Sticks',p:'$10–$20',q:'Switch Joy-Con hall effect analog stick anti-drift'},
+    {n:'USB-C Charging Port',p:'$8–$16',q:'Nintendo Switch OLED USB-C charging port replacement'},
+    {n:'Joy-Con Rail Connector',p:'$8–$18',q:'Nintendo Switch Joy-Con rail connector replacement'},
+    {n:'Kickstand (wide)',p:'$8–$15',q:'Nintendo Switch OLED kickstand replacement'},
+  ]},
+  'nintendo switch':{label:'Nintendo Switch',parts:[
+    {n:'LCD Display Assembly',p:'$45–$75',q:'Nintendo Switch LCD display assembly replacement'},
+    {n:'Battery (4310mAh)',p:'$12–$22',q:'Nintendo Switch battery replacement'},
+    {n:'Joy-Con Hall Effect Sticks',p:'$10–$20',q:'Joy-Con hall effect analog stick no drift'},
+    {n:'USB-C Charging Port',p:'$8–$16',q:'Nintendo Switch USB-C charging port'},
+    {n:'Dock Replacement',p:'$18–$35',q:'Nintendo Switch dock replacement'},
+  ]},
+  'xbox series x':{label:'Xbox Series X',parts:[
+    {n:'HDMI 2.1 Port',p:'$8–$18',q:'Xbox Series X HDMI 2.1 port replacement'},
+    {n:'Optical Disc Drive',p:'$35–$65',q:'Xbox Series X optical disc drive replacement'},
+    {n:'Power Supply Board',p:'$30–$55',q:'Xbox Series X power supply board replacement'},
+    {n:'Cooling Fan Assembly',p:'$18–$35',q:'Xbox Series X cooling fan replacement'},
+    {n:'Seagate Storage Expansion Card 1TB',p:'$130',q:'Xbox Series X Seagate storage expansion 1TB'},
+    {n:'Controller Hall Effect Sticks',p:'$12–$22',q:'Xbox controller hall effect thumbstick replacement'},
+  ]},
+  'macbook air m2':{label:'MacBook Air M2',parts:[
+    {n:'Liquid Retina Display (13.6")',p:'$260–$420',q:'MacBook Air M2 13.6 Retina display assembly replacement'},
+    {n:'Battery (52.6Wh)',p:'$45–$75',q:'MacBook Air M2 battery replacement A2681'},
+    {n:'Top Case with Keyboard',p:'$160–$280',q:'MacBook Air M2 top case keyboard replacement'},
+    {n:'MagSafe 3 Port Board',p:'$20–$40',q:'MacBook Air M2 MagSafe 3 port board replacement'},
+    {n:'USB-C / Thunderbolt Port Board',p:'$25–$45',q:'MacBook Air M2 USB-C Thunderbolt port board'},
+  ]},
+  'macbook air m3':{label:'MacBook Air M3',parts:[
+    {n:'Liquid Retina Display',p:'$280–$440',q:'MacBook Air M3 display assembly replacement'},
+    {n:'Battery (52.6Wh)',p:'$50–$80',q:'MacBook Air M3 battery replacement'},
+    {n:'Top Case with Keyboard',p:'$170–$300',q:'MacBook Air M3 top case keyboard replacement'},
+    {n:'MagSafe 3 Port Board',p:'$22–$45',q:'MacBook Air M3 MagSafe port board replacement'},
+  ]},
+  'dell xps 15 9530':{label:'Dell XPS 15 9530',parts:[
+    {n:'4K OLED / FHD+ Display Panel',p:'$180–$350',q:'Dell XPS 15 9530 display screen replacement'},
+    {n:'Battery (86Wh)',p:'$40–$70',q:'Dell XPS 15 9530 battery replacement 86Wh'},
+    {n:'DDR5 RAM Upgrade (32GB)',p:'$55–$90',q:'Dell XPS 15 DDR5 32GB RAM upgrade'},
+    {n:'PCIe 4.0 NVMe SSD Upgrade',p:'$65–$120',q:'Dell XPS 15 9530 NVMe PCIe 4 SSD upgrade'},
+    {n:'Keyboard Deck Assembly',p:'$55–$95',q:'Dell XPS 15 9530 keyboard deck replacement'},
+  ]},
+  'rtx 4090':{label:'NVIDIA RTX 4090',parts:[
+    {n:'RTX 4090 Founders Edition',p:'$1,200–$1,600',q:'NVIDIA RTX 4090 Founders Edition GPU'},
+    {n:'RTX 4090 AIB (ASUS/MSI/Gigabyte)',p:'$1,250–$1,700',q:'RTX 4090 ASUS ROG Strix graphics card'},
+    {n:'Heatsink / Cooler Replacement',p:'$45–$120',q:'RTX 4090 heatsink cooler replacement'},
+    {n:'Thermal Pads (GPU/VRAM)',p:'$8–$25',q:'RTX 4090 thermal pads replacement 1mm 2mm'},
+    {n:'PCIe 16x Riser Cable',p:'$15–$40',q:'PCIe 4.0 x16 riser cable GPU'},
+    {n:'16-pin 12VHPWR Power Cable',p:'$12–$30',q:'RTX 4090 16 pin 12VHPWR power cable adapter'},
+  ]},
+  'gba sp':{label:'Game Boy Advance SP',parts:[
+    {n:'IPS V2 Backlit LCD Mod Kit',p:'$25–$55',q:'GBA SP IPS V2 backlit LCD screen mod kit'},
+    {n:'Rechargeable Battery (850mAh)',p:'$6–$14',q:'GBA SP rechargeable battery replacement 850mAh'},
+    {n:'USB-C Charging Mod Board',p:'$10–$22',q:'GBA SP USB-C charging mod board replacement'},
+    {n:'Shell Housing Kit (various colors)',p:'$8–$25',q:'GBA SP shell housing replacement kit transparent'},
+    {n:'Speaker Replacement',p:'$5–$12',q:'GBA SP speaker replacement'},
+    {n:'Hinge Pin (upper/lower)',p:'$3–$8',q:'GBA SP hinge pin replacement'},
+  ]},
+  'google pixel 8 pro':{label:'Google Pixel 8 Pro',parts:[
+    {n:'LTPO OLED Display Assembly',p:'$100–$160',q:'Google Pixel 8 Pro OLED display screen replacement'},
+    {n:'Battery (5050mAh)',p:'$18–$32',q:'Google Pixel 8 Pro battery replacement'},
+    {n:'Rear Camera Bar Module',p:'$80–$130',q:'Google Pixel 8 Pro camera bar module replacement'},
+    {n:'USB-C Charging Port',p:'$10–$20',q:'Google Pixel 8 Pro USB-C charging port'},
+  ]},
+};
+
+function normKey(s){ return s.toLowerCase().trim(); }
+
+function findInDB(query){
+  const k=normKey(query);
+  if(PARTS_DB[k]) return PARTS_DB[k];
+  for(const key of Object.keys(PARTS_DB)){
+    if(k.includes(key)||key.includes(k)) return PARTS_DB[key];
+  }
+  return null;
+}
+
+function renderFinderParts(label,parts,fromAI=false){
+  const res=document.getElementById('finder-results');
+  const aiTag=fromAI?'<span class="ai-source-badge">🤖 AI Generated</span>':'';
+  let html=`<div class="finder-result-header">Compatible Parts: ${label}${aiTag}</div><div class="finder-parts-grid">`;
+  for(const p of parts){
+    const links=makeLinks(p.q||p.n+' '+label).map(l=>`<a class="buy-btn ${l.cls}" href="${l.href}" target="_blank" rel="noopener">${l.label}</a>`).join('');
+    html+=`<div class="finder-part-card">
+      <div class="fpc-name">${p.n}</div>
+      <div class="fpc-price">${p.p||p.price||''}</div>
+      ${p.note?`<div class="fpc-note">${p.note}</div>`:''}
+      <div class="buy-links">${links}</div>
+    </div>`;
+  }
+  html+='</div>';
+  res.innerHTML=html;
+}
+
+async function runFinder(){
+  const q=document.getElementById('finder-search').value.trim();
+  if(!q) return;
+  const btn=document.getElementById('finder-btn');
+  btn.disabled=true;
+  const res=document.getElementById('finder-results');
+  res.innerHTML=`<div class="finder-loading"><div class="finder-loading-dot"></div><div class="finder-loading-dot"></div><div class="finder-loading-dot"></div><p style="margin-top:1rem;font-size:0.82rem">Searching parts database...</p></div>`;
+  const db=findInDB(q);
+  if(db){
+    renderFinderParts(db.label,db.parts,false);
+    btn.disabled=false;
+    return;
+  }
+  res.innerHTML=`<div class="finder-loading"><div class="finder-loading-dot"></div><div class="finder-loading-dot"></div><div class="finder-loading-dot"></div><p style="margin-top:1rem;font-size:0.82rem">Not in database — asking AI...</p></div>`;
+  try{
+    const prompt=`You are a repair parts expert. The user is looking for compatible repair parts for: "${q}".
+Return ONLY a JSON object in this exact format, no other text:
+{"label":"Device Name","parts":[{"n":"Part Name","p":"$XX–$XX","q":"search query for this part","note":"optional short note"}]}
+Include 5-8 of the most commonly needed repair parts. Keep part names concise. Make search queries specific for eBay/Amazon shopping.`;
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await resp.json();
+    const text=data.content.map(b=>b.text||'').join('');
+    const clean=text.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(clean);
+    renderFinderParts(parsed.label,parsed.parts,true);
+  }catch(err){
+    res.innerHTML=`<div class="finder-empty">⚠️ Couldn't find parts for that device. Try a different model name or check your spelling.<br><br>Examples: "iPhone 14 Pro", "PS5", "Nintendo Switch OLED", "MacBook Air M2"</div>`;
+  }
+  btn.disabled=false;
+}
+
+function quickFind(q){
+  document.getElementById('finder-search').value=q;
+  showSection('finder', document.querySelector('[data-cat="finder"]'));
+  runFinder();
+}
+
+// ── AI CHAT ──
+const convHistory=[];
+const SYS=`You are RepairHub Pro's AI Repair Assistant — an expert technician for smartphones, laptops, desktop PCs, gaming consoles (PS5, PS4, Xbox, Nintendo Switch, retro), and vintage electronics (turntables, cassette decks, VHS, Walkmans, hi-fi receivers, CRT TVs, iPod Classics).
+
+When a user describes a problem respond with:
+1. **Diagnosis** — Most likely cause(s)
+2. **Step-by-Step Fix** — Numbered steps
+3. **Parts Needed** — With cost ranges
+4. **Difficulty** — Beginner / Intermediate / Advanced
+5. **Links** — iFixit URL, YouTube channel, or parts source
+6. **Pro Tips** — Tricks or common mistakes to avoid
+
+Be specific and practical. Use markdown. Always include at least one URL link.`;
+
+async function callClaude(msg){
+  convHistory.push({role:'user',content:msg});
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS,messages:convHistory})
+  });
+  const d=await r.json();
+  const reply=d.content.map(b=>b.text||'').join('');
+  convHistory.push({role:'assistant',content:reply});
+  return reply;
+}
+
+function appendMsg(role,text){
+  const msgs=document.getElementById('ai-messages');
+  const div=document.createElement('div');
+  div.className='ai-msg '+(role==='bot'?'bot':'user');
+  const lbl=document.createElement('div');
+  lbl.className='ai-label';lbl.textContent=role==='bot'?'WeRepairHubAI':'You';
+  const bub=document.createElement('div');
+  bub.className='ai-bubble';
+  bub.innerHTML=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/`(.*?)`/g,'<code style="background:rgba(52,211,153,0.1);padding:0.1rem 0.3rem;border-radius:3px;font-size:0.82em">$1</code>').replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g,'<a href="$2" target="_blank" style="color:var(--ai-color);text-decoration:underline">$1 ↗</a>').replace(/^(\d+)\.\s/gm,'<br><strong>$1.</strong> ').replace(/^[-•]\s/gm,'<br>• ').replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+  div.appendChild(lbl);div.appendChild(bub);
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function appendTyping(){
+  const msgs=document.getElementById('ai-messages');
+  const div=document.createElement('div');div.className='ai-msg bot';div.id='typing-ind';
+  const lbl=document.createElement('div');lbl.className='ai-label';lbl.textContent='WeRepairHubAI';
+  const bub=document.createElement('div');bub.className='ai-bubble';
+  bub.innerHTML='<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  div.appendChild(lbl);div.appendChild(bub);msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+
+async function sendMessage(){
+  const inp=document.getElementById('ai-input');
+  const btn=document.getElementById('ai-send-btn');
+  const text=inp.value.trim();
+  if(!text) return;
+  inp.value='';btn.disabled=true;
+  appendMsg('user',text);appendTyping();
+  try{
+    const reply=await callClaude(text);
+    document.getElementById('typing-ind')?.remove();
+    appendMsg('bot',reply);
+  }catch(e){
+    document.getElementById('typing-ind')?.remove();
+    appendMsg('bot','⚠️ Connection error. Please try again.');
+  }
+  btn.disabled=false;inp.focus();
+}
+function sendQuick(t){document.getElementById('ai-input').value=t;sendMessage();}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+</script>
+</body>
+</html>
